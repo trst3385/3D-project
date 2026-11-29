@@ -23,7 +23,6 @@ public class TreeSlot : MonoBehaviour
         }
 
         isOccupied = true;//배치된 상태로 변경
-        Debug.Log("나무가 심어졌어!");
     }
 
     public void ClearSlot()//나무가 파괴된 후 TreeSlot에 빈자리 확인

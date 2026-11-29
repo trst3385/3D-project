@@ -72,7 +72,6 @@ public class PlacementManager : MonoBehaviour
         //게임 시작 전(대기 시간)에는 아예 나무 선택 및 미리보기 생성을 차단
         if (Time.timeScale == 0f)
         {
-            Debug.Log("아직 게임 시작 전이라 나무를 선택할 수 없어!");
             return;
         }
 

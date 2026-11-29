@@ -31,7 +31,6 @@ public class EnemySpawner : MonoBehaviour
         }
         if (isBossSpawned)
         {
-            Debug.LogWarning("[EnemySpawner] 이미 보스가 소환됐어! 중복 소환을 차단할게!");
             return;
         }
 

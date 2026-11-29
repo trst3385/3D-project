@@ -24,10 +24,15 @@ public class TreeHealth : MonoBehaviour
     }
     public void TakeDamage()//몬스터가 공격했을 때 호출될 함수
     {
+        if (_treeData == null) return;
         _currentHitCount++;
-        Debug.Log($"{gameObject.name}이 공격당함! 현재 맞은 횟수: {_currentHitCount}");
 
-        if (_currentHitCount >= _treeData.MaxHitCount)
+        int bonusHit = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusHitCount : 0;//강화로 체력이 증가 시 적용
+        int maxAllowedHitCount = _treeData.MaxHitCount + bonusHit;
+        Debug.Log($"{gameObject.name}이 공격당함! 맞은 횟수: {_currentHitCount} / 최대 버티는 횟수: {maxAllowedHitCount} (기본 {_treeData.MaxHitCount} + 보너스 +{bonusHit})");
+
+
+        if (_currentHitCount >= maxAllowedHitCount)
         {
             DestroyTower();//0이 되면 파괴
         }

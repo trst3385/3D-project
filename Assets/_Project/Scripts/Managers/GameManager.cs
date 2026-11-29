@@ -62,7 +62,9 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
 
         if (gamegold != null)//게임 시작 시 SO로부터 초기 골드 설정
         {
-            CurrentGold = gamegold.startGold;
+            int bonusGold = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusStartGold : 0;
+            CurrentGold = gamegold.startGold + bonusGold;
+            Debug.Log($"[GameManager] 시작 골드: {gamegold.startGold}, 보너스: +{bonusGold}, 최종 시작 골드: {CurrentGold}");
         }
         else Debug.LogWarning("GameGold SO가 GameManager에 연결되지 않았어!");
 
@@ -167,14 +169,12 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
 
     public void TriggerGameOver()//플레이어 사망 시 게임 오버 창 생성 이벤트
     {
-        Debug.Log("게임 오버 이벤트 발생!");
         OnGameOver?.Invoke();
     }
 
     public void AddGold(int amount)//몬스터 처치로 골드를 획득(추가)하는 함수
     {
         CurrentGold += amount;
-        Debug.Log($"골드 획득 성공! 현재 골드: {CurrentGold}");
         //나중에 필요하면 여기에 골드 획득 이벤트도 추가할 수 있어!
 
         OnGoldChanged?.Invoke(CurrentGold);//구독자들에게 바뀐 골드 전파(UiManager)
@@ -185,14 +185,12 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         if (CurrentGold >= amount)
         {
             CurrentGold -= amount;
-            Debug.Log($"골드 차감 성공! 남은 골드: {CurrentGold}");
             //나중에 골드 UI가 바뀌면 여기서 이벤트를 쏴줄 수도 있어!
 
             OnGoldChanged?.Invoke(CurrentGold);//구독자들에게 바뀐 골드 전파(UiManager)
             return true;
         }
 
-        Debug.Log("골드가 부족해서 사용할 수 없어!");
         return false;
     }
 }

@@ -86,6 +86,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeDamage(int amount)//데미지를 입는 함수
     {
         currentHealth -= amount;
+        Debug.Log($"[EnemyHealth] {gameObject.name} 받은 데미지: {amount}, 남은 체력: {currentHealth}");
         isDamaged = true;//첫 피격 기록
 
         if (hpSlider != null)//체력바UI에게 현재 체력을 전달

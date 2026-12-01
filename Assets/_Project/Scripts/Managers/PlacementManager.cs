@@ -1,5 +1,4 @@
-﻿using Unity.VisualScripting.Antlr3.Runtime.Tree;
-using System;
+﻿using System;
 using UnityEngine;
 
 public class PlacementManager : MonoBehaviour
@@ -66,7 +65,7 @@ public class PlacementManager : MonoBehaviour
         currentPreview = null;//참조 초기화
         Debug.Log("나무 선택 취소!");
     }
-
+    
     private void TryPlantTree()
     {
         //게임 시작 전(대기 시간)에는 아예 나무 선택 및 미리보기 생성을 차단
@@ -110,14 +109,18 @@ public class PlacementManager : MonoBehaviour
                     Debug.LogError("[시스템 오류] 배치할 나무 프리팹이 연결되지 않았어! 인스펙터를 확인해!");
                     return;
                 }
+    
+                //TreeSlot의 PlantTree()가 배치 실패 시 false를 반환 -> !false가 true가 되어 안쪽 return 실행(골드 미차감)
+                if (!slot.PlantTree(treePrefabs[currentSelectedTreeIndex]))//먼저 나무 배치 시도
+                {           //PlantTree() 실행 후:                                                
+                    return; //false 반환(이미 심어짐) -> !false == true -> 안쪽 return 실행해 여기서 종료(골드 미차감)
+                }           //true 반환(배치 성공) -> !true == false -> 안쪽 return 건너뛰고 아래 골드 차감으로 진행
 
-                if (!GameManager.Instance.UseGold(cost))//여기서 실제로 골드를 차감 만약 차감 실패하면(돈이 부족한 경우 등) 배치 중단
+                if (!GameManager.Instance.UseGold(cost))//배치 성공 후 실제로 골드를 차감
                 {
-                    Debug.Log("골드가 부족해서 나무를 심을 수 없어!");
+                    Debug.LogWarning("배치는 됐는데 골드 차감 실패! 확인 필요!");
                     return;
                 }
-
-                slot.PlantTree(treePrefabs[currentSelectedTreeIndex]);//나무 배치(골드는 GameManager의 UseGold()로 차감)
 
                 //배치 완료 후 초기화
                 isTreeSelected = false;

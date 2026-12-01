@@ -4,12 +4,13 @@ public class TreeSlot : MonoBehaviour
 {
     public bool isOccupied = false;//나무가 심어져 있는지 확인
 
-    public void PlantTree(GameObject treePrefab)
+
+    public bool PlantTree(GameObject treePrefab)
     {
         if (isOccupied)//이미 심어져 있으면 종료
         {
             Debug.Log("여기는 이미 나무가 심어져 있어!");
-            return;
+            return false;
         }
 
         //나무를 생성할 때, 생성된 나무에게 이 슬롯 정보를 알려줄 거야
@@ -23,6 +24,7 @@ public class TreeSlot : MonoBehaviour
         }
 
         isOccupied = true;//배치된 상태로 변경
+        return true;
     }
 
     public void ClearSlot()//나무가 파괴된 후 TreeSlot에 빈자리 확인

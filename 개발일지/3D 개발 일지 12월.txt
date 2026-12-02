@@ -27,6 +27,33 @@
 **PlacementManager 스크립트의 TryPlantTree() 함수의 int layerMask = LayerMask.GetMask("TreeSlot"); 처럼 이름을 적는 하드코딩에 대해 보완을 고민해보자**
 
 
+
+12/2
+2씬의 새로운 라운드 SO데이터, 2-2RoundData 추가
+PlacementManager TryPlantTree()의 레이어 하드코딩 제거
+
+- 골드 팝업 UI의 Raycast Target 상태 점검 및 당장 큰 문제 안 되는 UI 세부 사항은 보류하기로 결정.
+
+- 2씬 2라운드용 2-2RoundData ScriptableObject 에셋 추가 및 수치 설정.
+- GameManager 스크립트에 2라운드 연결 슬롯(nextRoundData) 추가 및 2씬 인스펙터에 2-2RoundData 연결.
+   1. [SerializeField] private RoundData nextRoundData;//SO의 해당 씬의 다음 라운드 SO 연결
+
+- PlacementManager 스크립트에서 TryPlantTree()함수의 LayerMask.GetMask("TreeSlot") 하드코딩을 제거하고 [SerializeField] private LayerMask treeSlotLayerMask로 인스펙터 연결 방식 변경.
+   1. [SerializeField] private LayerMask treeSlotLayerMask;//인스펙터에서 TreeSlot 레이어 선택
+
+
+- 배운 점 / 판단 근거.
+   1. 라운드별 몬스터 구성·수치·스폰 템포 차이는 코드 수식보다 라운드별 RoundData SO로 관리하는 편이 밸런스 수정과 유지보수에 유리해, 나 혼자 만드는게 아니라 이 경험으로 실무에선 '협업' 을 더 중요시 보잖아
+   2. 같은 GameManager 스크립트를 쓰더라도 1, 2씬마다 별도 인스펙터 값을 가지므로, 1씬에서 안 쓰는 2씬용 슬롯은 그대로 두고 2씬 쪽만 연결해도 무방
+   3. 당장 급하지 않은 세부 UI 이슈나 복잡한 상태 전환 로직은 한 번에 붙잡기보다 우선순위를 나눠 진행하는 것이 집중도와 컨디션 유지에 도움이 됨
+
+- 내일 할 일.
+   1. GameManager의 라운드 관리 구조(라운드 목록 및 현재 라운드 인덱스) 정비
+   2. 1씬(씬 전환)과 2씬(동일 씬 내 라운드 진행)의 흐름 차이를 반영해 클리어 UI / 강화 선택 UI 후 다음 라운드 시작 및 상태 초기화 로직 구현
+
+
+
+**3D 프로젝트의 이름 구상과 플레이 영상 유튜브로 녹화**
 **지원하는 곳마다 이력서의 지원동기 글 수정하기**
 **자소서에는 이 세 가지만 담아도 충분해요
 왜 클라이언트 개발자인가

@@ -19,7 +19,9 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
     public List<Enemy> activeEnemies = new List<Enemy>();//현재 살아있는 적들
 
     [Header("라운드 설정")]
-    [SerializeField] private RoundData roundData;//이 씬에서 쓸 라운드 SO 하나만 연결
+    [SerializeField] private RoundData roundData;//이 씬에서 쓸 라운드 SO 연결
+    [SerializeField] private RoundData nextRoundData;//SO의 해당 씬의 다음 라운드 SO 연결
+
 
     //----게임 골드----
     [Header("게임 골드 데이터")]

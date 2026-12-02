@@ -7,6 +7,8 @@ public class PlacementManager : MonoBehaviour
 
     public event Action OnGoldShortage;//[옵저버 패턴] 골드 부족 시 외부(UIManager 등)에 알릴 이벤트
 
+    [Header("인스펙터에서 TreeSlot 레이어 선택")]
+    [SerializeField] private LayerMask treeSlotLayerMask;//인스펙터에서 TreeSlot 레이어 선택
 
     public GameObject[] treePrefabs;//여러 나무를 인스펙터에서 리스트로 관리
     public int currentSelectedTreeIndex = 0;//지금 선택된 나무 인덱스
@@ -95,9 +97,8 @@ public class PlacementManager : MonoBehaviour
 
         //배치 대상 레이어(TreeSlot)만 감지하여 레이 발사
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        int layerMask = LayerMask.GetMask("TreeSlot");
 
-        RaycastHit[] hits = Physics.RaycastAll(ray, Mathf.Infinity, layerMask);//레이가 지나가는 모든 충돌체(RaycastHit[])를 한 번에 가져옴
+        RaycastHit[] hits = Physics.RaycastAll(ray, Mathf.Infinity, treeSlotLayerMask);
         Debug.Log($"클릭 위치 TreeSlot hit 수: {hits.Length}");
         foreach (RaycastHit hit in hits)
         {

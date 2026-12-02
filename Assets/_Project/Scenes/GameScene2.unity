@@ -2787,8 +2787,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1776907227}
-  - {fileID: 1053300231}
   - {fileID: 1631765521}
   - {fileID: 316417934}
   - {fileID: 125126642}
@@ -3182,6 +3180,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0c230b55c8eead449fda25e8988e48e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementManager
+  treeSlotLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
   treePrefabs:
   - {fileID: 3207333913058670643, guid: 3dce143fbb6b90b41a56c6e1b07d5db2, type: 3}
   - {fileID: 1493915652956472119, guid: f28bfd307b77d4f47ba0d1cd107e63a6, type: 3}
@@ -5128,6 +5129,53 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 95c86b18fc9db7c4db1c4f17ca941761, type: 3}
+--- !u!1 &808655706
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 808655708}
+  - component: {fileID: 808655707}
+  m_Layer: 0
+  m_Name: UpgradeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &808655707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808655706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b742f34cc6f7da54bb7bd3acef975301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeManager
+  attackTreedamageIncreaseAmount: 5
+  hitCountIncreaseAmount: 3
+  bonusStartGoldAmount: 50
+--- !u!4 &808655708
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808655706}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -6.35258, y: 0.06, z: -7.13115}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &820307076
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5905,12 +5953,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1053300230}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -6.35258, y: 0.06, z: -7.13115}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 439526171}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!82 &1053300232
 AudioSource:
@@ -8856,12 +8904,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1776907226}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -6.35258, y: 0.06, z: -7.13115}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 439526171}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1776907228
 MonoBehaviour:
@@ -8877,6 +8925,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   activeEnemies: []
   roundData: {fileID: 11400000, guid: ba2758bedc7609647a8faa3e6b577b22, type: 2}
+  nextRoundData: {fileID: 11400000, guid: 4bef89fcb13663840829282b4cc46f11, type: 2}
   gamegold: {fileID: 11400000, guid: f765d5421a08e7849b6dec738c08fda4, type: 2}
   readyText: {fileID: 658488527}
   gameReadyDelay: 3
@@ -10821,6 +10870,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1776907227}
+  - {fileID: 1053300231}
+  - {fileID: 808655708}
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 832575519}

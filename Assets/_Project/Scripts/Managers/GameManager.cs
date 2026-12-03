@@ -19,8 +19,8 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
     public List<Enemy> activeEnemies = new List<Enemy>();//현재 살아있는 적들
 
     [Header("라운드 설정")]
-    [SerializeField] private RoundData roundData;//이 씬에서 쓸 라운드 SO 연결
-    [SerializeField] private RoundData nextRoundData;//SO의 해당 씬의 다음 라운드 SO 연결
+    [SerializeField] private List<RoundData> roundList = new List<RoundData>();//이 씬에서 쓸 라운드 SO 연결
+    private int currentRoundIndex = 0;
 
 
     //----게임 골드----
@@ -34,7 +34,9 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
     [SerializeField] private TextMeshProUGUI readyText;   //UI 텍스트(ReadyText) 연결
     [SerializeField] private float gameReadyDelay = 3.0f; //시작 전 대기시간. 3초 카운트다운
 
+    public bool HasNextRound => roundList != null && currentRoundIndex + 1 < roundList.Count;
     private int defeatedEnemyCount = 0;//처치한 몬스터 수
+
 
     //------------이벤트------------------------------
     public event Action<int, int> OnEnemyCountChanged;
@@ -56,11 +58,13 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         }
         Instance = this;
 
-        currentRoundData = roundData;
-        if (currentRoundData == null)
+        if (roundList != null && roundList.Count > 0)//리스트 내 라운드 SO 확인
         {
-            Debug.LogWarning("RoundData SO가 GameManager에 연결되지 않았어!");
+            currentRoundIndex = 0;
+            currentRoundData = roundList[currentRoundIndex];
         }
+        else Debug.LogWarning("roundList가 비어 있거나 연결되지 않았어!");
+
 
         if (gamegold != null)//게임 시작 시 SO로부터 초기 골드 설정
         {
@@ -121,7 +125,22 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         }
     }
 
+    public void StartNextRound()
+    {
+        if (!HasNextRound)
+        {
+            Debug.LogWarning("[GameManager] 다음 라운드(roundList)가 없어!");
+            return;
+        }
 
+        currentRoundIndex++;
+        currentRoundData = roundList[currentRoundIndex];
+        defeatedEnemyCount = 0;
+
+        OnEnemyCountChanged?.Invoke(defeatedEnemyCount, currentRoundData.enemyCount);
+        OnRoundChanged?.Invoke(currentRoundData);
+        Debug.Log($"[GameManager] 다음 라운드 시작 ({currentRoundIndex + 1}/{roundList.Count}): {currentRoundData.name}");
+    }
     public void AddEnemy(Enemy enemy)//적 리스트에 등록
     {
         if (!activeEnemies.Contains(enemy))//중복 방지: 리스트에 등록된 적이 실수로 또 추가되는 걸 막음

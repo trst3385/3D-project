@@ -13,11 +13,14 @@ public class EnemySpawner : MonoBehaviour
     void Start()
     {
         RoundData data = GameManager.Instance.currentRoundData;//GameManager에 연결된 SO값 받아옴
-        Debug.Log("스폰 간격: " + data.spawnInterval);
+        if (data != null)
+        {
+            Debug.Log("스폰 간격: " + data.spawnInterval);
+        }
 
         GameManager.Instance.OnBossSpawn += SpawnBoss;//보스 소환 이벤트 구독
         GameManager.Instance.OnRoundChanged += StartNewRound;//새로운 라운드 이벤트 구독
-        StartCoroutine(SpawnRoutine());//반복해서 적을 생성하는 코루틴 시작
+        //Start()에서 바로 SpawnRoutine()을 부르지 않고, GameManager의 GameReadyRoutine() 종료 후 OnRoundChanged로 시작
     }
 
     private void SpawnBoss()//보스 생성

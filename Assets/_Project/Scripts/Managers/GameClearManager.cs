@@ -87,6 +87,20 @@ public class GameClearManager : MonoBehaviour
     IEnumerator ShowRoutine()
     {
         yield return new WaitForSeconds(1.0f);
+
+        //같은 씬에 다음 라운드가 남아 있으면 클리어 창은 건너뛰고 바로 강화 선택 창만 표시
+        if (GameManager.Instance != null && GameManager.Instance.HasNextRound)
+        {
+            if (upgradePanel != null)
+            {
+                upgradePanel.SetActive(true);
+                Time.timeScale = 0f;
+                Debug.Log("중간 라운드 종료 - 바로 강화 선택 창 표시!");
+            }
+            yield break;
+        }
+
+        //현재 씬의 마지막 라운드 클리어 시 기존대로 클리어 창 표시
         if (gameClearPanel != null)
         {
             gameClearPanel.SetActive(true);
@@ -157,6 +171,25 @@ public class GameClearManager : MonoBehaviour
         }
         else Debug.LogWarning("UpgradeManager.Instance가 없어!");
 
+        //다음 라운드용 상태 초기화
+        selectedUpgrade = UpgradeChoice.None;
+        if (nextSceneButton != null)
+        {
+            nextSceneButton.SetActive(false);
+        }
+
+        //같은 씬에 다음 라운드가 있으면 씬 이동 대신 다음 라운드 시작
+        if (GameManager.Instance != null && GameManager.Instance.HasNextRound)
+        {
+            Time.timeScale = 1f;
+            if (upgradePanel != null)
+            {
+                upgradePanel.SetActive(false);
+            }
+
+            GameManager.Instance.StartNextRound();
+            return;
+        }
         LoadNextScene();
     }
     //---

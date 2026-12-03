@@ -202,7 +202,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 316417935}
         m_TargetAssemblyTypeName: GameClearManager, Assembly-CSharp
         m_MethodName: OnSelectStartGold
         m_Mode: 1
@@ -3086,7 +3086,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 316417935}
         m_TargetAssemblyTypeName: GameClearManager, Assembly-CSharp
         m_MethodName: OnSelectHitCount
         m_Mode: 1
@@ -3372,7 +3372,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 316417935}
         m_TargetAssemblyTypeName: GameClearManager, Assembly-CSharp
         m_MethodName: OnSelectBulletDamage
         m_Mode: 1
@@ -8924,8 +8924,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   activeEnemies: []
-  roundData: {fileID: 11400000, guid: ba2758bedc7609647a8faa3e6b577b22, type: 2}
-  nextRoundData: {fileID: 11400000, guid: 4bef89fcb13663840829282b4cc46f11, type: 2}
+  roundList:
+  - {fileID: 11400000, guid: ba2758bedc7609647a8faa3e6b577b22, type: 2}
+  - {fileID: 11400000, guid: 4bef89fcb13663840829282b4cc46f11, type: 2}
   gamegold: {fileID: 11400000, guid: f765d5421a08e7849b6dec738c08fda4, type: 2}
   readyText: {fileID: 658488527}
   gameReadyDelay: 3
@@ -10440,7 +10441,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 316417935}
         m_TargetAssemblyTypeName: GameClearManager, Assembly-CSharp
         m_MethodName: OnClickConfirmAndLoadNextScene
         m_Mode: 1

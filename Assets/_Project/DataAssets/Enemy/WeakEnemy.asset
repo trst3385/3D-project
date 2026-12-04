@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   MaxHealth: 5
   Speed: 8
-  Damage: 0
+  Damage: 10
   AttackRange: 5
   AttackInterval: 2
-  TreeDamage: 1
+  TreeDamage: 0
   attackEffectPrefab: {fileID: 0}
-  RewardGold: 10
+  RewardGold: 5

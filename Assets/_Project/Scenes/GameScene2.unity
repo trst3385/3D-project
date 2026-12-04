@@ -8927,6 +8927,7 @@ MonoBehaviour:
   roundList:
   - {fileID: 11400000, guid: ba2758bedc7609647a8faa3e6b577b22, type: 2}
   - {fileID: 11400000, guid: 4bef89fcb13663840829282b4cc46f11, type: 2}
+  - {fileID: 11400000, guid: a4b1e93aa1a7cb240b1dd5e8f7060260, type: 2}
   gamegold: {fileID: 11400000, guid: f765d5421a08e7849b6dec738c08fda4, type: 2}
   readyText: {fileID: 658488527}
   gameReadyDelay: 3

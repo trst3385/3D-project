@@ -30,6 +30,5 @@ public class TreeSlot : MonoBehaviour
     public void ClearSlot()//나무가 파괴된 후 TreeSlot에 빈자리 확인
     {
         isOccupied = false;
-        Debug.Log("나무가 파괴되서 슬롯이 비었어! 다시 심어!");
     }
 }

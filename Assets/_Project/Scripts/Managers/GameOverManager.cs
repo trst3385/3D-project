@@ -27,29 +27,22 @@ public class GameOverManager : MonoBehaviour
                 gameOverPanel = found.gameObject;
                 gameOverPanel.SetActive(false);//시작 시 비활성화
             }
-            else
-            {
-                Debug.LogError("UI Canvas 자식 중에 'GameOverPanel'을 찾을 수 없어!");
-            }
+            else Debug.LogError("UI Canvas 자식 중에 'GameOverPanel'을 찾을 수 없어!");
         }
-        else
-        {
-            Debug.LogError("씬에 'UI Canvas'라는 이름의 캔버스를 찾을 수 없어!");
-        }
+        else Debug.LogError("씬에 'UI Canvas'라는 이름의 캔버스를 찾을 수 없어!");
+    }
 
-        if (GameManager.Instance != null)//3. 이벤트 구독
+    void Start()
+    {
+        if (GameManager.Instance != null)//3. 이벤트 구독: 게임 오버 이벤트가 발생하면 ShowGameOver 메서드 실행
         {
             GameManager.Instance.OnGameOver += ShowGameOver;
         }
     }
 
-    void Start()
-    {
-        GameManager.Instance.OnGameOver += ShowGameOver;//이벤트 구독: 게임 오버 이벤트가 발생하면 ShowGameOver 메서드 실행
-    }
-
     void ShowGameOver()
     {
+        Debug.Log($"[GameOverManager] ShowGameOver 호출됨! panel null 여부: {gameOverPanel == null}");
         gameOverPanel.SetActive(true);
 
         //11.13 [UI 렌더링 순서 보정] 유니티 캔버스는 하이어라키 하단에 위치할수록 화면 최상단(앞쪽)에 그려짐.
@@ -71,7 +64,7 @@ public class GameOverManager : MonoBehaviour
         //그때는 SceneManager.LoadScene 대신 '스테이트 패턴(State Pattern)'이나 '데이터 매니저 초기화 함수'를 공부하면 돼.
     }
 
-    void OnDestroy()//구독 해제 (중요!) - 오브젝트 파괴 시 메모리 누수 방지
+    void OnDestroy()//구독 해제. 오브젝트 파괴 시 메모리 누수 방지
     {
         if (GameManager.Instance != null)
         {

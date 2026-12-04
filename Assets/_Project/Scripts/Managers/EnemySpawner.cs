@@ -22,40 +22,53 @@ public class EnemySpawner : MonoBehaviour
         GameManager.Instance.OnRoundChanged += StartNewRound;//새로운 라운드 이벤트 구독
         //Start()에서 바로 SpawnRoutine()을 부르지 않고, GameManager의 GameReadyRoutine() 종료 후 OnRoundChanged로 시작
     }
+    private void OnDestroy()//스포너 오브젝트가 파괴되거나 씬이 전환될 때 이벤트 구독 해제 (메모리 누수 및 중복 호출 방지)
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnBossSpawn -= SpawnBoss;
+            GameManager.Instance.OnRoundChanged -= StartNewRound;
+        }
+    }
+
 
     private void SpawnBoss()//보스 생성
     {
-        RoundData currentData = GameManager.Instance.currentRoundData;//GameManager가 가진 현재 RoundData SO에서 값을 꺼내옴
-
+        //1. 사전 조건 검사 (실패 시 즉시 종료)
+        RoundData currentData = GameManager.Instance.currentRoundData;
         if (currentData.bossPrefab == null)
         {
             Debug.LogError($"[EnemySpawner] 현재 라운드({currentData.name})에 설정된 보스 프리팹(bossPrefab)이 없습니다! 인스펙터를 확인해!");
             return;
         }
-        if (isBossSpawned)
+        if (isBossSpawned)//이미 이 라운드에서 보스를 한 번 소환해 true가 된 상태라면, 이후 중복 호출 시 추가 소환을 막고 종료
         {
             return;
         }
 
+        //2. 소환 상태 변경 및 재료(오브젝트·컴포넌트) 준비
         isBossSpawned = true;
+        GameObject bossObj = Instantiate(currentData.bossPrefab, spawnPoint.position, Quaternion.identity);
 
-        GameObject bossObj = Instantiate(currentData.bossPrefab, spawnPoint.position, Quaternion.identity);//SO에 들어있는 보스 프리팹 사용
-
-        Enemy bossEnemy = bossObj.GetComponent<Enemy>();//컴포넌트들을 가져와서 스포너가 직접 초기화 메서드 호출
+        Enemy bossEnemy = bossObj.GetComponent<Enemy>();
         EnemyHealth bossHealth = bossObj.GetComponent<EnemyHealth>();
         EnemyMovement bossMovement = bossObj.GetComponent<EnemyMovement>();
 
-        //데이터 초기화
+        //3. 실제 세팅 및 등록
+        if (bossEnemy != null)//보스 몬스터가 길 끝에 도달했을 때 즉시 게임 오버를 띄울 수 있도록 보스 여부 플래그 활성화
+        {
+            bossEnemy.SetBoss(true);
+        }
+
         if (currentData.bossData != null)
         {
             if (bossEnemy != null) bossEnemy.Init(currentData.bossData);
             if (bossHealth != null) bossHealth.Init(currentData.bossData);
         }
 
-        if (bossMovement != null)//보스 이동 경로 
+        if (bossMovement != null)//보스 이동 경로
         {
             bossMovement.Init(waypointGroup);
-
         }
 
         if (GameManager.Instance != null && bossHealth != null)
@@ -97,7 +110,11 @@ public class EnemySpawner : MonoBehaviour
             {
                 if (enemy != null) enemy.Init(targetData);
                 if (enemyHealth != null) enemyHealth.Init(targetData);
-                if (movement != null) movement.Init(waypointGroup);//몬스터 이동 경로
+            }
+
+            if (movement != null)//이동 경로 초기화: 데이터 유무와 상관없이 몬스터가 웨이포인트를 따라 이동할 수 있도록 별도 분리
+            {
+                movement.Init(waypointGroup);
             }
 
             //GameManager에게 등록 (이 과정이 있어야 GameManager가 사망을 인지)
@@ -119,7 +136,7 @@ public class EnemySpawner : MonoBehaviour
 
     private IEnumerator SpawnRoutine()
     {
-        while (!isBossSpawned)// 보스가 등장하기 전까지는 계속 일반 몬스터 생성
+        while (!isBossSpawned)//보스가 등장하기 전까지는 계속 일반 몬스터 생성
         {
             SpawnEnemy();
 

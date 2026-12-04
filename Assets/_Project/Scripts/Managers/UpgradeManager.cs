@@ -11,7 +11,8 @@ public class UpgradeManager : MonoBehaviour
 
     public int BonusBulletDamage { get; private set; }
     public int BonusHitCount { get; private set; }
-    public int BonusStartGold { get; private set; }
+    public int BonusStartGold { get; private set; } 
+    public int BonusStartGoldAmount => bonusStartGoldAmount;//외부에서 골드 1회 지급량 읽기용
 
     void Awake()
     {

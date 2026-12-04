@@ -9,6 +9,7 @@ public class Enemy : MonoBehaviour
     private float currentSpeed;//현재 속도
     private EnemyAttack attack;//몬스터 공격
 
+    public bool IsBoss { get; private set; }//보스 몬스터 여부 (외부에서 읽기만 가능, EnemySpawner에서 보스 소환 시 true로 설정)
     [HideInInspector] public EnemyData enemyData;//8.10 Enemy Data SO연결, 외부(스포너)에서 데이터와 필요한 값들을 받아오기 위한 변수
                                                  
 
@@ -45,11 +46,28 @@ public class Enemy : MonoBehaviour
 
     void OnReachedEnd()//마지막 포인트에 도달하면 오브젝트 삭제 및 플레이어에게 데미지
     {
+        Debug.Log($"[Enemy] OnReachedEnd -> 이름: {name}, IsBoss: {IsBoss}, GM: {GameManager.Instance != null}");
         PlayerHealth player = FindFirstObjectByType<PlayerHealth>();//FindFirstObjectByType = 씬에 하나밖에 없는 오브젝트를 찾을 때
 
-        if (player != null) player.TakeDamage(enemyData.Damage);
+        if (player != null && !IsBoss)
+        {
+            player.TakeDamage(enemyData.Damage);
+        }
+
+        if (IsBoss)//보스가 마지막 이동 포인트에 도달하게 되면 게임 종료
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.TriggerGameOver();
+            }
+        }
 
         Destroy(gameObject);
-    }  
+    }
+
+    public void SetBoss(bool value)//보스 여부를 외부(EnemySpawner)에서 안전하게 설정하기 위한 메서드
+    {
+        IsBoss = value;
+    }
 }
     

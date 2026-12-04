@@ -148,7 +148,7 @@ public class GameClearManager : MonoBehaviour
             nextSceneButton.SetActive(true);
         }
     }
-    //---밑에 생기는 '다음 씬 이동' 버튼 클릭 시 최종 확정---
+    //---밑에 생기는 '다음 씬(or 라운드) 이동' 버튼 클릭 시 최종 확정---
     public void OnClickConfirmAndLoadNextScene()
     {
         if (UpgradeManager.Instance != null)
@@ -163,6 +163,11 @@ public class GameClearManager : MonoBehaviour
                     break;
                 case UpgradeChoice.StartGold:
                     UpgradeManager.Instance.AddStartGoldUpgrade();
+                    //같은 씬 내 다음 라운드로 바로 이어질 경우, 선택한 1회분 골드를 즉시 지급
+                    if (GameManager.Instance != null && GameManager.Instance.HasNextRound)
+                    {
+                        GameManager.Instance.AddGold(UpgradeManager.Instance.BonusStartGoldAmount);
+                    }
                     break;
                 case UpgradeChoice.None:
                     Debug.LogWarning("선택된 강화가 없어!");

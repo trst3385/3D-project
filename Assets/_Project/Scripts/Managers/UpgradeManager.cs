@@ -6,7 +6,7 @@ public class UpgradeManager : MonoBehaviour
 
     [Header("강화 증가량 기본값")]
     [SerializeField] private int attackTreedamageIncreaseAmount = 5;
-    [SerializeField] private int hitCountIncreaseAmount = 3;
+    [SerializeField] private int hitCountIncreaseAmount = 2;
     [SerializeField] private int bonusStartGoldAmount = 50;
 
     public int BonusBulletDamage { get; private set; }

@@ -24,6 +24,9 @@ public class UIManager : MonoBehaviour
     [Header("GoldWarningText 연결. 자동연결")] 
     public TextMeshProUGUI GoldWarningText;//골드 부족 시 뜰 텍스트
 
+    [Header("RoundBannerText 연결. 자동연결")]
+    public TextMeshProUGUI RoundBannerText;//현재 라운드 알림 텍스트
+
     private Coroutine warningCoroutine;//중복 실행 방지용 코루틴 변수
 
 
@@ -49,16 +52,18 @@ public class UIManager : MonoBehaviour
         {
             GameManager.Instance.OnGoldChanged += UpdateGoldUI;
             UpdateGoldUI(GameManager.Instance.CurrentGold);//시작할 때 현재 골드 한 번 그려주기
+
+            GameManager.Instance.OnEnemyCountChanged += UpdateEnemyCountUI;//GameManager가 던지는 신호를 구독
+            GameManager.Instance.OnRoundChanged += HandleRoundChanged;//라운드가 바뀌면 WaveText UI도 새 데이터에 맞게 초기화
+
+            if (GameManager.Instance.currentRoundData != null)
+            {
+                UpdateEnemyCountUI(0, GameManager.Instance.currentRoundData.enemyCount);//GameManager의 SO 데이터의 enemyCount를 가져와서 실행할 때 초기값 전달
+                UpdateRoundBannerUI(GameManager.Instance.currentRoundData);
+            }
         }
 
-        GameManager.Instance.OnEnemyCountChanged += UpdateEnemyCountUI;//GameManager가 던지는 신호를 구독
-        UpdateEnemyCountUI(0, GameManager.Instance.currentRoundData.enemyCount);//GameManager의 SO 데이터의 enemyCount를 가져와서 실행할 때 초기값 전달
-
-        //라운드가 바뀌면 WaveText UI도 새 데이터에 맞게 초기화
-        GameManager.Instance.OnRoundChanged += HandleRoundChanged;
-
-        //PlacementManager의 '골드 부족 신호'를 구독!
-        if (PlacementManager.Instance != null)
+        if (PlacementManager.Instance != null)//PlacementManager의 '골드 부족 신호'를 구독
         {
             PlacementManager.Instance.OnGoldShortage += HandleGoldShortage;
         }
@@ -83,12 +88,26 @@ public class UIManager : MonoBehaviour
             PlacementManager.Instance.OnGoldShortage -= HandleGoldShortage;
         }
     }
+
+
+
     private void HandleRoundChanged(RoundData newData)//9.10 람다식을 대체하기 위해 OnRoundChanged를 위해 추가된 일반 메서드
     {   //HandleRoundChanged() 만든 이유?: 기존에 쓰던 UpdateUI()와 데이터 형태가 안 맞아서 중간에서 데이터를 바꿔줄 메서드가 필요한데,
         //그 메서드에'이름표'를 붙여줘야 메모리 누수를 방지하고 안전하게 해제할 수 있기 때문이야
         UpdateEnemyCountUI(0, newData.enemyCount);//람다식(이름 없는 일회용 함수)을 쓰면 해제할 때 주소가 달라져서 버그가 생기므로,
-                                        //이렇게 고유한 이름을 가진 일반 메서드로 만들어야 컴퓨터가 정확히 찾아서 구독을 끊을 수 있음
-        //OnRoundChanged는 각 라운드 SO의 enemyCount(목표 처치 수)를 알려주는 역할
+                                                  //이렇게 고유한 이름을 가진 일반 메서드로 만들어야 컴퓨터가 정확히 찾아서 구독을 끊을 수 있음
+                                                  //OnRoundChanged는 각 라운드 SO의 enemyCount(목표 처치 수)를 알려주는 역할
+
+        UpdateRoundBannerUI(newData);//현재 라운드가 몇인지 확인 후 RoundBannerText UI에 전달
+    }
+
+    private void UpdateRoundBannerUI(RoundData roundData)//현재 라운드가 몇인지 RoundBannerText에 전달(라운드SO 인스펙터에 적힌 라운드 이름)
+    {
+        if (RoundBannerText != null && roundData != null)
+        {
+            RoundBannerText.text = roundData.roundDisplayName;
+            RoundBannerText.gameObject.SetActive(true);
+        }
     }
 
     //외부(PauseManager 등)에서 호출할 수 있는 공용 메서드
@@ -222,9 +241,14 @@ public class UIManager : MonoBehaviour
         if (goldObj != null) GoldText = goldObj.GetComponent<TextMeshProUGUI>();
         else Debug.LogWarning("GoldText를 찾을 수 없어! 씬에 오브젝트가 있는지 확인해!");
         
-        //GoldWarningText 자동 찾기(UI가 비활성화면 찾지 못해!)
+        //GoldWarningText 자동 찾기(UI가 비활성화면 찾지 못해)
         GameObject warningObj = GameObject.Find("GoldWarningText");
         if (warningObj != null) GoldWarningText = warningObj.GetComponent<TextMeshProUGUI>();
         else Debug.LogWarning("GoldWarningText를 찾을 수 없어! 씬에 오브젝트가 있는지 확인해!");
+
+        //RoundBannerText 자동찾기
+        GameObject roundBannerObj = GameObject.Find("RoundBannerText");
+        if (roundBannerObj != null) RoundBannerText = roundBannerObj.GetComponent<TextMeshProUGUI>();
+        else Debug.LogWarning("RoundBannerText를 찾을 수 없어! 씬에 오브젝트가 있는지 확인해!");
     }
 }

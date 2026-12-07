@@ -70,4 +70,3 @@ public class Enemy : MonoBehaviour
         IsBoss = value;
     }
 }
-    

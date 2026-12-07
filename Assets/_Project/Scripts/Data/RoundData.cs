@@ -5,6 +5,8 @@
 
 public class RoundData : ScriptableObject
 {
+    [Header("UI 표시용 라운드 이름")]
+    public string roundDisplayName;//인스펙터에서 "1-1", "2-1", "2-2", "last" 입력, UI Manager에서 이 이름을 보고 RoundBannerText UI에 연결
 
     [Header("Weak 러시 몬스터 설정")]
     public GameObject WeaknemyPrefab; //공격 안 하는 빠른 다수 몬스터 프리팹

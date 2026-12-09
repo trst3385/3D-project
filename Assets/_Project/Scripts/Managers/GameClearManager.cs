@@ -16,12 +16,14 @@ public class GameClearManager : MonoBehaviour
     [Header("UI 패널 연결")]
     [SerializeField] private GameObject gameClearPanel;
     [SerializeField] private GameObject upgradePanel;
+    [SerializeField] private GameObject allClearPanel;//최종 클리어 전용 패널
 
     [Header("강화 확정 후 다음 씬 이동 버튼")]
     [SerializeField] private GameObject nextSceneButton;//처음엔 비활성화(false)로 세팅
 
     [Header("다음 씬 설정")]
     [SerializeField] private string nextSceneName;
+
 
     private UpgradeChoice selectedUpgrade = UpgradeChoice.None;
 
@@ -78,6 +80,14 @@ public class GameClearManager : MonoBehaviour
             upgradePanel.SetActive(false);
         }
         else Debug.LogWarning("UI Canvas 자식에서 'UpgradePanel'을 찾을 수 없어! (인스펙터 연결 확인)");
+
+        Transform allClearTransform = canvasObj.transform.Find("AllClearPanel");
+        if (allClearTransform != null)
+        {
+            allClearPanel = allClearTransform.gameObject;
+            allClearPanel.SetActive(false);
+        }
+        else Debug.LogWarning("UI Canvas 자식에서 'AllClearPanel'을 찾을 수 없어! (인스펙터 연결 확인)");
     }
 
     void Show()
@@ -88,7 +98,7 @@ public class GameClearManager : MonoBehaviour
     {
         yield return new WaitForSeconds(1.0f);
 
-        //같은 씬에 다음 라운드가 남아 있으면 클리어 창은 건너뛰고 바로 강화 선택 창만 표시
+        //1. 같은 씬에 다음 라운드가 남아 있으면 바로 강화 선택 창 표시
         if (GameManager.Instance != null && GameManager.Instance.HasNextRound)
         {
             if (upgradePanel != null)
@@ -100,12 +110,26 @@ public class GameClearManager : MonoBehaviour
             yield break;
         }
 
-        //현재 씬의 마지막 라운드 클리어 시 기존대로 클리어 창 표시
+        //2. 더 이상 다음 라운드가 없을 때, 현재 라운드가 "last"이거나 다음 씬이 없으면 최종 완전 클리어
+        RoundData currentRound = GameManager.Instance != null ? GameManager.Instance.currentRoundData : null;
+        bool isLastRound = currentRound != null && currentRound.roundDisplayName == "last";
+        if (isLastRound || string.IsNullOrEmpty(nextSceneName))
+        {
+            if (allClearPanel != null)
+            {
+                allClearPanel.SetActive(true);
+                Time.timeScale = 0f;
+                Debug.Log("전체 게임 완전 클리어!");
+            }
+            yield break;
+        }
+
+        //3. 그 외(예: 1씬 마지막 라운드 종료 후 2씬으로 넘어갈 때)는 기존 스테이지 클리어 창 표시
         if (gameClearPanel != null)
         {
             gameClearPanel.SetActive(true);
             Time.timeScale = 0f;
-            Debug.Log("게임 클리어!");
+            Debug.Log("스테이지 클리어!");
         }
     }
 
@@ -212,9 +236,24 @@ public class GameClearManager : MonoBehaviour
         {
             SceneManager.LoadScene(nextSceneName);
         }
-        else
-        {
-            Debug.LogWarning("nextSceneName이 비어 있어!");
-        }
+        else Debug.LogWarning("nextSceneName이 비어 있어!");
+    }
+
+    //--- AllClearPanel 버튼용 (인스펙터 OnClick 연결)---
+    public void OnClickGoToMainScene()//메인씬 이동
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainScene");//문자열 하드코딩 리스크는 인지함. 현재는 빠른 구현 우선으로 두고,
+                                            //메인 씬명 변경이나 다른 씬 이동 필요 시 SerializeField/매개변수로 리팩토링
+    }
+    public void OnClickQuitGame()//게임 종료
+    {
+        Time.timeScale = 1f;
+        Debug.Log("게임 종료 버튼 클릭!");
+        Application.Quit();
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }

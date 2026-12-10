@@ -17,11 +17,14 @@ public class AttackTree : MonoBehaviour, ITree//ITree인터페이스 사용을 �
 
     private int CurrentBulletDamage//현재 공격 데미지
     {                              //12.10 기존 private int currentBulletDamage; 와 Start() 제거 후 아래 프로퍼티로 대체
-        get
+        get//Shoot()에서 CurrentBulletDamage를 읽을 때마다 아래 계산이 자동 실행됨
         {
-            if (treeData == null) return 0;
+            if (treeData == null)
+            {
+                Debug.LogError($"[{gameObject.name}] treeData(SO)가 연결되지 않았어!", this);
+            }
             int bonus = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusBulletDamage : 0;
-            return treeData.BulletDamage + bonus;
+            return treeData.BulletDamage + bonus;//treeData가 null이면 의도적으로 NullReferenceException 발생시켜 즉시 원인 파악
         }
     }
 

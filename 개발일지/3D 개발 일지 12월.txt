@@ -155,6 +155,32 @@ PlacementManager TryPlantTree()의 레이어 하드코딩 제거
 **다음 라운드 진행 시 이전에 배치된 나무들은 강화 효과를 못받음+공격 강화를 해도 이전에 배치된 나무가 공격 시 강화 데미지 보너스를 받았다고뜨지만 최종 공격력은 그대로)**
 
 
+
+12/10
+기존 배치 나무 공격력 강화 즉시 반영 (`AttackTree.cs`)
+강화 밸런스 데이터 SO 분리 (`UpgradeData.cs SO`, `UpgradeManager.cs`)
+1씬에 RoundBannerText, AllClearPanel  UI 추가
+
+- AttackTree 스크립트의 기존에 `Start()`에서 한 번만 계산해 필드에 저장하던 데미지 로직을 제거하고, `CurrentBulletDamage` 프로퍼티(`get`)로 발사 시점에 `treeData.BulletDamage + UpgradeManager.Instance.BonusBulletDamage`를 실시간 계산하도록 수정
+   1. 이전 라운드에 이미 배치된 나무들도 강화 선택 직후 다음 라운드부터 강화된 공격력이 정상 적용되도록 개선
+
+
+- 기존 UpgradeManager 스크립트의 코드/인스펙터 직렬화 값으로 흩어져 있던 강화 증가량을 `UpgradeData` `ScriptableObject` SO를 만들어 분리.
+   1. `TreeData` 등 기존 데이터 SO와 네이밍 통일을 위해 공개 필드를 PascalCase(`BulletDamageIncrease`, `HitCountIncrease`, `StartGoldIncrease`)로 맞춤
+   2. UpgradeManager 스크립트는 런타임 누적 보너스 관리와 초기화 책임만 갖도록 정리하고, 인스펙터에서 `UpgradeData` 에셋을 연결
+
+- 확인 및 테스트
+   1. 피격 내구도 강화 (`TreeHealth.cs`):`TakeDamage()`에서 매 피격마다 `BonusHitCount`를 반영해 기존 배치 나무에도 정상 적용되는 것 확인
+   2. 라운드 및 씬 전환: `DontDestroyOnLoad` 기반 `UpgradeManager` 스크립트를 통해 라운드 전환 및 1씬 -> 2씬 이동 시에도 강화 누적 상태가 유지되는 것 확인
+
+
+- 그 전에 만들었던 RoundBannerText, AllClearPanel 두 UI를 1씬에 추가 하지 못한 점 확인, 그래서 2씬의 UI를 복사해 1씬에 추가.
+   1. 자주 이런 일이 발생하니 UI들을 프리팹화 해서 2씬에서도 자동으로 추가/변경 될 수 있도록 구상 (하지만1,2씬마다 UI의 구조와 방식이 달라질 수 있는 부분이 있을테니 조심스럽게 접근)
+   2. UI Canvas 전체를 하나의 거대한 프리팹으로 묶기보다는, RoundBannerText나 AllClearPanel UI처럼 씬이 바뀌어도 모양과 기능이 똑같은 '공통 패널 단위'로 각각 쪼개서 프리팹화 하는게 훨씬 안전할거야
+
+**라운드 배너 UI에 마지막 라운드에는 Last라고 텍스트 변경**
+
+
 **배열 관련 코테 연습**
 **3D 프로젝트의 이름 구상과 플레이 영상 유튜브로 녹화**
 **지원하는 곳마다 이력서의 지원동기 글 수정하기**

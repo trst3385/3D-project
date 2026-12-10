@@ -15,21 +15,19 @@ public class AttackTree : MonoBehaviour, ITree//ITree인터페이스 사용을 �
     public Transform firePoint;//발사체가 생성될 위치
     public LineRenderer lineRenderer;//표적 조준
 
-    private int currentBulletDamage;//현재 공격 데미지
+    private int CurrentBulletDamage//현재 공격 데미지
+    {                              //12.10 기존 private int currentBulletDamage; 와 Start() 제거 후 아래 프로퍼티로 대체
+        get
+        {
+            if (treeData == null) return 0;
+            int bonus = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusBulletDamage : 0;
+            return treeData.BulletDamage + bonus;
+        }
+    }
+
     private float fireCountdown = 0f;//공격 대기 시간
     private Transform target;
 
-    void Start()
-    {
-        if (treeData == null) return;
-
-        currentBulletDamage = treeData.BulletDamage;//현재 나무의 공격력은 TreeData에 적힌 데미지를 기반으로 설정
-
-        if (UpgradeManager.Instance != null)//나무 공격력 강화 시 데미지 적용
-        {
-            currentBulletDamage += UpgradeManager.Instance.BonusBulletDamage;
-        }
-    }
 
     void Update()
     {
@@ -121,8 +119,9 @@ public class AttackTree : MonoBehaviour, ITree//ITree인터페이스 사용을 �
         if (bullet != null)//발사체에게 타겟을 지정해줌
         {
             int bonus = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusBulletDamage : 0;
-            Debug.Log($"[AttackTree] 기본 데미지: {treeData.BulletDamage}, 보너스: +{bonus}, 최종 발사 데미지: {currentBulletDamage}");
-            bullet.Initialize(target, treeData.BulletSpeed, currentBulletDamage);
+            int finalDamage = CurrentBulletDamage;
+            Debug.Log($"[AttackTree] 기본 데미지: {treeData.BulletDamage}, 보너스: +{bonus}, 최종 발사 데미지: {finalDamage}");
+            bullet.Initialize(target, treeData.BulletSpeed, finalDamage);
         }
     }
 }

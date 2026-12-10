@@ -19,4 +19,4 @@ MonoBehaviour:
   AttackInterval: 2
   TreeDamage: 1
   attackEffectPrefab: {fileID: 8194992990867289339, guid: 99bc28c0d45f51c4fbac01080b73edc7, type: 3}
-  RewardGold: 10
+  RewardGold: 30

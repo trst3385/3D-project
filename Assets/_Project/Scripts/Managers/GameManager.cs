@@ -22,7 +22,7 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
     [SerializeField] private List<RoundData> roundList = new List<RoundData>();//이 씬에서 쓸 라운드 SO 연결
     private int currentRoundIndex = 0;
 
-
+    
     //----게임 골드----
     [Header("게임 골드 데이터")]
     public GameGold gamegold;//인스펙터에서 GameGold 에셋(SO) 연결

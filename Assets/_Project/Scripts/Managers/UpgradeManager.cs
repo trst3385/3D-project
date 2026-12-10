@@ -4,19 +4,17 @@ public class UpgradeManager : MonoBehaviour
 {
     public static UpgradeManager Instance { get; private set; }
 
-    [Header("강화 증가량 기본값")]
-    [SerializeField] private int attackTreedamageIncreaseAmount = 5;
-    [SerializeField] private int hitCountIncreaseAmount = 2;
-    [SerializeField] private int bonusStartGoldAmount = 50;
+    [Header("강화 밸런스 데이터 (SO)")]
+    [SerializeField] private UpgradeData upgradeData;
 
     public int BonusBulletDamage { get; private set; }
     public int BonusHitCount { get; private set; }
-    public int BonusStartGold { get; private set; } 
-    public int BonusStartGoldAmount => bonusStartGoldAmount;//외부에서 골드 1회 지급량 읽기용
+    public int BonusStartGold { get; private set; }
+    public int BonusStartGoldAmount => upgradeData != null ? upgradeData.StartGoldIncrease : 0;//외부에서 골드 1회 지급량 읽기용 (SO 미연결 시 안전하게 0 반환)
 
     void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance != null && Instance != this)//같은 씬에 중복으로 배치된 경우만 정리
         {
             Destroy(gameObject);
             return;
@@ -24,23 +22,28 @@ public class UpgradeManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        if (upgradeData == null)
+        {
+            Debug.LogWarning("[UpgradeManager] UpgradeData SO가 연결되지 않았어!");
+        }
     }
 
     public void AddBulletDamageUpgrade()
     {
-        BonusBulletDamage += attackTreedamageIncreaseAmount;
+        BonusBulletDamage += upgradeData.BulletDamageIncrease;
         Debug.Log($"공격력 강화 누적: +{BonusBulletDamage}");
     }
 
     public void AddHitCountUpgrade()
     {
-        BonusHitCount += hitCountIncreaseAmount;
+        BonusHitCount += upgradeData.HitCountIncrease;
         Debug.Log($"피격 내구도 강화 누적: +{BonusHitCount}");
     }
 
     public void AddStartGoldUpgrade()
     {
-        BonusStartGold += bonusStartGoldAmount;
+        BonusStartGold += upgradeData.StartGoldIncrease;
         Debug.Log($"시작 골드 보너스 누적: +{BonusStartGold}");
     }
 

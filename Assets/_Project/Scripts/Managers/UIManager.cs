@@ -104,9 +104,9 @@ public class UIManager : MonoBehaviour
     private void UpdateRoundBannerUI(RoundData roundData)//현재 라운드가 몇인지 RoundBannerText에 전달(라운드SO 인스펙터에 적힌 라운드 이름)
     {
         if (RoundBannerText != null && roundData != null)
-        {
+        {   //SO에 설정된 라운드별 텍스트, 글자색 적용
             RoundBannerText.text = roundData.roundDisplayName;
-            RoundBannerText.gameObject.SetActive(true);
+            RoundBannerText.color = roundData.roundTextColor;
         }
     }
 

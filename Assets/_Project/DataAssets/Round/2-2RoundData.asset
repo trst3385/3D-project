@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 2-2RoundData
   m_EditorClassIdentifier: Assembly-CSharp::RoundData
   roundDisplayName: 2-2
+  roundTextColor: {r: 0.735849, g: 0, b: 0.6731545, a: 1}
   WeaknemyPrefab: {fileID: 4171945919196011931, guid: 85ca8e31abe45344e9b4a3d513536b39, type: 3}
   WeakEnemyData: {fileID: 11400000, guid: 2c2bc94f03d36c14eacd2265f93b171f, type: 2}
   enemyCount: 40

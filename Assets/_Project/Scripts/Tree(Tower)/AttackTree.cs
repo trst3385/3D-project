@@ -31,6 +31,13 @@ public class AttackTree : MonoBehaviour, ITree//ITree인터페이스 사용을 �
     private float fireCountdown = 0f;//공격 대기 시간
     private Transform target;
 
+    void Awake()
+    {
+        if (lineRenderer != null)
+        {
+            lineRenderer.enabled = false;//프리팹 생성 직후(배치 프리뷰 포함) 기본 빨간 선이 보이지 않도록 초기화
+        }
+    }
 
     void Update()
     {

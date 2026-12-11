@@ -181,6 +181,28 @@ PlacementManager TryPlantTree()의 레이어 하드코딩 제거
 **라운드 배너 UI에 마지막 라운드에는 Last라고 텍스트 변경**
 
 
+
+12/11
+라운드 배너 UI 색상 커스텀 기능 추가 (RoundData, UIManager)
+AttackTree 배치 프리뷰 중 화면 중앙 빨간 선 잔상 버그 수정
+
+- 2씬 마지막 라운드(Last) 및 각 라운드(2-1, 2-2 등)마다 배너 텍스트 색상을 다르게 표시할 수 있도록 확장.
+- 코드 내 문자열 조건문 하드코딩을 피하기 위해 RoundData ScriptableObject에 Color roundTextColor 필드를 추가하고, UIManager.UpdateRoundBannerUI()에서 해당 색상 데이터를 받아 RoundBannerText.color에 적용하도록 책임 분리(SRP) 구현.
+- 상시 노출 UI이므로 불필요한 SetActive(true) 호출 제거로 코드 간소화.
+
+
+- AttackTree 선택 후 화면 중앙에 빨간 줄이 생기는 문제.
+- 현상: 실행 후 TreeSelectionPanel UI(나무 선택)에서 AttackTree를 선택하고 슬롯에 배치하기 전(마우스 프리뷰 상태)에 화면 중앙(원점 부근)에 짧은 빨간 선이 노출됨. 
+- 찾은 원인: AttackTree 프리팹에 부착된 타겟 조준용 LineRenderer 컴포넌트가 기본 활성화(enabled = true) 상태로 저장되어 있어, 프리뷰 인스턴스 생성 직후 기본 좌표대로 선이 그려지는 문제.
+- 해결:
+   1. AttackTree 프리팹 인스펙터에서 LineRenderer 기본 활성화 체크박스 해제
+   2. AttackTree.Awake()에 lineRenderer.enabled = false; 방어 코드를 추가하여 프리팹 생성 직후 조준선이 노출되지 않도록 초기화
+
+
+**(추후 확장 고려) 게임 이어하기(세이브/로드) 기능 및 추가 UI/밸런스 점검**
+**메인씬으로 이동때는 게임 배경음악 종료**
+
+
 **배열 관련 코테 연습**
 **3D 프로젝트의 이름 구상과 플레이 영상 유튜브로 녹화**
 **지원하는 곳마다 이력서의 지원동기 글 수정하기**

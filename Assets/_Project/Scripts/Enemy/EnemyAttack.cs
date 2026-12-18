@@ -53,6 +53,7 @@ public class EnemyAttack : MonoBehaviour
         TreeHealth[] allTrees = Object.FindObjectsByType<TreeHealth>(FindObjectsSortMode.None);
 
         TreeHealth nearestTree = null;
+
         float minSqrDistance = Mathf.Infinity;
         float attackRange = enemy.enemyData.AttackRange;
         float sqrAttackRange = attackRange * attackRange;//제곱 거리 비교용
@@ -61,8 +62,10 @@ public class EnemyAttack : MonoBehaviour
         {
             if (tree == null) continue;
 
-            //2. 순수 수학적 거리 계산 (sqrMagnitude 사용으로 성능 최적화)
-            float sqrDist = (transform.position - tree.transform.position).sqrMagnitude;
+            //2. 순수 수학적 거리 계산 (Y축 높이 차이 제외, sqrMagnitude로 성능 최적화)
+            Vector3 dir = tree.transform.position - transform.position;
+            dir.y = 0f;
+            float sqrDist = dir.sqrMagnitude;
 
             if (sqrDist <= sqrAttackRange)
             {

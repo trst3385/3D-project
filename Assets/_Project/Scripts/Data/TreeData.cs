@@ -4,7 +4,8 @@
 public class TreeData : ScriptableObject
 {
     [Header("방어 설정")]
-    public int MaxHitCount = 3;//몇 번 맞으면 파괴될 것인가?
+    public int AttackTreeMaxHitCount = 3;//AttackTree가 몇 번 맞으면 파괴될 것인가?
+    public int SlowTreeMaxHitCount = 5;  //SlowTree가 몇 번 맞으면 파괴될 것인가?
 
     [Header("Attack 나무")]
     public float AttackInterval = 1f;//n초마다 공격

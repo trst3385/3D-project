@@ -27,6 +27,11 @@ public class UIManager : MonoBehaviour
     [Header("RoundBannerText 연결. 자동연결")]
     public TextMeshProUGUI RoundBannerText;//현재 라운드 알림 텍스트
 
+    [Header("BossBannerText 연결. 자동연결")]
+    public TextMeshProUGUI BossBannerText;//보스 등장 중앙 알림 텍스트
+    public Color bossBannerColor = Color.red;//인스펙터에서 조절할 보스 배너 색상
+    private Coroutine bossBannerCoroutine;//중복 실행 방지용 코루틴 변수
+
     private Coroutine warningCoroutine;//중복 실행 방지용 코루틴 변수
 
 
@@ -51,10 +56,10 @@ public class UIManager : MonoBehaviour
         if (GameManager.Instance != null)//GameManager의 골드 이벤트 구독 및 초기값 셋팅(10.29)
         {
             GameManager.Instance.OnGoldChanged += UpdateGoldUI;
-            UpdateGoldUI(GameManager.Instance.CurrentGold);//시작할 때 현재 골드 한 번 그려주기
-
             GameManager.Instance.OnEnemyCountChanged += UpdateEnemyCountUI;//GameManager가 던지는 신호를 구독
             GameManager.Instance.OnRoundChanged += HandleRoundChanged;//라운드가 바뀌면 WaveText UI도 새 데이터에 맞게 초기화
+            GameManager.Instance.OnBossSpawn += ShowBossBanner;//보스 등장 신호를 구독
+            UpdateGoldUI(GameManager.Instance.CurrentGold);//시작할 때 현재 골드 한 번 그려주기
 
             if (GameManager.Instance.currentRoundData != null)
             {
@@ -71,6 +76,11 @@ public class UIManager : MonoBehaviour
         {
             GoldWarningText.gameObject.SetActive(false);
         }
+
+        if (BossBannerText != null)//게임 시작 시 보스 등장 텍스트 배너 숨김
+        {
+            BossBannerText.gameObject.SetActive(false);
+        }
     }
 
     void OnDestroy()
@@ -81,6 +91,7 @@ public class UIManager : MonoBehaviour
             GameManager.Instance.OnEnemyCountChanged -= UpdateEnemyCountUI;
             GameManager.Instance.OnRoundChanged -= HandleRoundChanged;
             GameManager.Instance.OnGoldChanged -= UpdateGoldUI;
+            GameManager.Instance.OnBossSpawn -= ShowBossBanner;
         }
 
         if (PlacementManager.Instance != null)
@@ -89,6 +100,32 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    public void ShowBossBanner()//보스 등장 시 중앙 텍스트 표시
+    {
+        if (BossBannerText != null)
+        {
+            BossBannerText.text = "보스 등장!";
+            BossBannerText.color = bossBannerColor;//텍스트 색상(인스펙터에서 설정)
+
+            if (bossBannerCoroutine != null)
+            {
+                StopCoroutine(bossBannerCoroutine);
+            }
+            if (bossBannerCoroutine != null)
+            {
+                StopCoroutine(bossBannerCoroutine);
+            }
+
+            bossBannerCoroutine = StartCoroutine(ShowBossBannerRoutine());
+        }
+    }
+    private IEnumerator ShowBossBannerRoutine()
+    {
+        BossBannerText.gameObject.SetActive(true);
+        yield return new WaitForSeconds(2.0f);
+        BossBannerText.gameObject.SetActive(false);
+        bossBannerCoroutine = null;
+    }
 
 
     private void HandleRoundChanged(RoundData newData)//9.10 람다식을 대체하기 위해 OnRoundChanged를 위해 추가된 일반 메서드
@@ -250,5 +287,14 @@ public class UIManager : MonoBehaviour
         GameObject roundBannerObj = GameObject.Find("RoundBannerText");
         if (roundBannerObj != null) RoundBannerText = roundBannerObj.GetComponent<TextMeshProUGUI>();
         else Debug.LogWarning("RoundBannerText를 찾을 수 없어! 씬에 오브젝트가 있는지 확인해!");
+
+        //보스 등장 시 텍스트 찾기(인스펙터에 직접 연결)
+        if (BossBannerText == null)
+        {
+            GameObject bossBannerObj = GameObject.Find("BossBannerText");
+            if (bossBannerObj != null) BossBannerText = bossBannerObj.GetComponent<TextMeshProUGUI>();
+            else Debug.LogWarning("BossBannerText를 찾을 수 없어! (비활성 상태면 인스펙터에 직접 연결해)");
+        }
+        if (BossBannerText != null) BossBannerText.gameObject.SetActive(false);
     }
 }

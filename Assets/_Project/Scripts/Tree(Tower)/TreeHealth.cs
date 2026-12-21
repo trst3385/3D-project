@@ -3,6 +3,7 @@
 public class TreeHealth : MonoBehaviour
 {
     private TreeData _treeData;//타워데이터 참조, SO자동연결 상태(이 스크립트가 들어있는 오브젝트의 나무 스크립트의 SO를 받아옴)
+    private ITree _treeScript;//어떤 나무인지 판별하기 위해 보관
     private int _currentHitCount = 0;//현재 맞은 횟수
     private TreeSlot _mySlot;//나무가 심어진 슬롯 정보
 
@@ -15,28 +16,36 @@ public class TreeHealth : MonoBehaviour
 
         if (treeScript != null)//찾았다면 그 스크립트(Itree)가 가지고 있는 'GetTreeData()' 함수를 실행해서 데이터(SO)를 가져옴.
         {
+            _treeScript = treeScript;
             _treeData = treeScript.GetTreeData();
         }
-        else
-        {
-            Debug.LogError($"{gameObject.name}에 데이터를 가진 나무 스크립트가 없습니다!");
-        }
+        else Debug.LogError($"{gameObject.name}에 데이터를 가진 나무 스크립트가 없어!");
     }
     public void TakeDamage()//몬스터가 공격했을 때 호출될 함수
     {
         if (_treeData == null) return;
         _currentHitCount++;
 
+        int baseMaxHitCount = GetBaseMaxHitCount();
         int bonusHit = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusHitCount : 0;//강화로 체력이 증가 시 적용
-        int maxAllowedHitCount = _treeData.MaxHitCount + bonusHit;
-        Debug.Log($"{gameObject.name}이 공격당함! 맞은 횟수: {_currentHitCount} / 최대 버티는 횟수: {maxAllowedHitCount} (기본 {_treeData.MaxHitCount} + 보너스 +{bonusHit})");
-
+        int maxAllowedHitCount = baseMaxHitCount + bonusHit;
+        Debug.Log($"{gameObject.name}이 공격당함! 맞은 횟수: {_currentHitCount} / 최대 버티는 횟수: {maxAllowedHitCount} (기본 {baseMaxHitCount} + 보너스 +{bonusHit})");
 
         if (_currentHitCount >= maxAllowedHitCount)
         {
             DestroyTower();//0이 되면 파괴
         }
     }
+    private int GetBaseMaxHitCount()
+    {
+        if (_treeScript is SlowTree)
+        {
+            return _treeData.SlowTreeMaxHitCount;
+        }
+
+        return _treeData.AttackTreeMaxHitCount;
+    }
+
 
     public void SetSlot(TreeSlot slot)//TreeSlot이 나무를 심을 때 이 함수를 호출해줌
     {
@@ -51,7 +60,6 @@ public class TreeHealth : MonoBehaviour
         }
 
         Debug.Log("타워가 파괴됐어!");
-        //나중에 여기다가 이펙트 재생(Particle)이나 사운드 재생 코드를 추가하기 매우 편함
         Destroy(gameObject);
     }
 }

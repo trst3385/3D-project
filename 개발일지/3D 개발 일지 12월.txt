@@ -264,6 +264,39 @@ EnemyAttack 스크립트의 수평 거리 계산 보정
 
 
 **보스 등장 시 등장 중앙에 알림 UI 텍스트 추가**
+
+
+
+12/21
+보스 등장 중앙 알림 UI(BossBannerText) 추가 및 연동
+나무별 최대 피격 횟수(내구도) 분리
+
+- 보스 몬스터가 등장해도 당장은 별 임펙트가 없어서 등장했다고 즉각 느끼지 못해, 그래서 최소한 등장했다고 화면 중앙에 텍스트를 띄우기로 했어.
+- UIManager 스크립트에 BossBannerText 추가, 중복 실행 방지용 bossBannerCoroutine, 인스펙터에서 조절 가능한 bossBannerColor 필드 추가.
+   1. GameManager.Instance.OnBossSpawn 이벤트 구독(Start) / 해제(OnDestroy) 연결
+   2. 보스 등장 시 "보스 등장!" 텍스트와 지정한 색상 적용 후 2초 뒤 비활성화되도록 코루틴 처리
+   3. 시작 시 SetActive(false) 숨김 처리 및 FindUI() 자동 연결 폴백 추가
+
+
+- 두 나무(Attack, Slow)가 있는데 SlowTtee는 슬로우 기능만 있고 공격은 하지 못해 몬스터에게 빠르게 파괴되고 슬로우의 이점이 부족해, 그래서 최소한 SlowTree의 체력을 늘리기로 했어(기존 공격카운트3에서 SlowTree는 5로 조정).
+   1. 기존 TreeData SO의 공통 MaxHitCount를 AttackTreeMaxHitCount(3)와 SlowTreeMaxHitCount(5)로 분리
+   2. 공격 능력이 없는 SlowTree가 AttackTree보다 더 오래 버틸 수 있도록 밸런스 조정
+   3. TreeHealth 스크립트에서 GetBaseMaxHitCount()로 SlowTree / AttackTree를 판별해 각 나무의 기본 피격 횟수에 강화 보너스(BonusHitCount)를 합산하도록 수정
+
+- 트러블슈팅 / 확인 사항.
+   1. 보스 배너 색상이 바뀌지 않던 문제:
+      1-1. 인스펙터에 bossBannerColor를 추가하고 빨간색(알파 255)으로 설정했지만 ShowBossBanner() 내부에 BossBannerText.color = bossBannerColor; 적용 코드가 빠져 있고 코루틴 null 체크만 중복으로 들어가 있었음 → 코드 추가 및 중복 제거로 해결
+   2. 에디터 상 중앙 UI 텍스트 겹침 확인:
+      2-1. 씬 뷰나 실행 전 게임 뷰에선 다른 텍스트 UI와 겹치지만 런타임에는 각각 비활성화 상태로 시작해 필요할 때만 켜지므로 실제 플레이 시 겹침 문제없음 확인
+
+- 고민한 점 & 내일 할 일.
+   1. ITree 인터페이스 유지 여부 재검토:
+      1-1. 현재 TreeHealth 스크립트가 어차피 SlowTree와 AttackTree를 구분해서 쓰고 있어, ITree가 TreeData를 꺼내오는 통로 역할만 하는 중
+      1-2. 현재 나는 인터페이스의 기능을 제대로 이해하지 못한 상태로 남겨두면 나중에 유지보수할 때 헷갈릴 수 있음
+      1-3. 내일 할 일: 그래서 내일, 인터페이스 개념을 먼저 정리해 보고, ITree를 제거할지 또는 나무별 SO 분리 등 더 단순하고 직관적인 구조로 리팩토링할지 결정하기
+
+
+**ITree를 제거할지 또는 나무별 SO 분리 등 더 단순하고 직관적인 구조로 리팩토링할지 결정**
 **작품 플레이 영상 유튜브 영상 업로드**
 
 

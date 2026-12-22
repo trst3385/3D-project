@@ -1,14 +1,10 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
  
-public class SlowTree : MonoBehaviour, ITree//AttackTree와 유사한 구조, 인터페이스 사용을 위해 클래스 이름 옆에 , ITree를 추가
+public class SlowTree : MonoBehaviour
 {
     [Header("데이터")]
-    public TreeData treeData;//데이터 참조
-    public TreeData GetTreeData()//인터페이스(ITree)에서 시킨 대로, 데이터를 외부로 전달해주는 '전용 통로'를 만듦.
-    {                            //다른 스크립트가 "GetTreeData()"라고 부르면, 내 데이터SO(treeData)를 넘겨줌.
-        return treeData;
-    }
+    public SlowTreeData treeData;//SO데이터 참조
 
     private List<Enemy> enemiesInRange = new List<Enemy>();//현재 타워 범위 안에 있는 적들의 Transform을 담아두는 리스트
                                                            //11.22 Transform 대신 Enemy 컴포넌트를 직접 캐싱해 매 프레임 GetComponent 호출 방지

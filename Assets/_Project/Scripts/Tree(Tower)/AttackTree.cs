@@ -1,13 +1,7 @@
 ﻿using UnityEngine;
 
-public class AttackTree : MonoBehaviour, ITree//ITree인터페이스 사용을 위해 클래스 이름 옆에 추가.
-{                                             //"너 ITree 약속 지키기로 했지? 그럼 여기에 ITree인터페이스의 GetTreeData 함수를 반드시 만들어",
-                                              //라고 강제하기 시작해. 안 만들면 에러를 발생해.
-    public TreeData GetTreeData()//인터페이스(ITree)에서 시킨 대로, 데이터를 외부로 전달해주는 '전용 통로'를 만듦.
-    {                            //다른 스크립트가 "GetTreeData()"라고 부르면, 내 데이터SO(treeData)를 넘겨줌.
-        return treeData;
-    }
-
+public class AttackTree : MonoBehaviour
+{                                             
     [Header("데이터")]
     public TreeData treeData;//Tower Data SO 데이터 연결
 

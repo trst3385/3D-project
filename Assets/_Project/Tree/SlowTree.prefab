@@ -83,7 +83,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c73ef7251efec624698d684b76a74073, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlowTower
-  treeData: {fileID: 11400000, guid: 854ab08952cbf43448643083736caa58, type: 2}
+  treeData: {fileID: 11400000, guid: e6f5ac0860b55cb4d9f40196d73124ec, type: 2}
 --- !u!1 &1725729668267231465
 GameObject:
   m_ObjectHideFlags: 0

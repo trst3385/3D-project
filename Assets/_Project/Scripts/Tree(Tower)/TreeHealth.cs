@@ -2,50 +2,47 @@
 
 public class TreeHealth : MonoBehaviour
 {
-    private TreeData _treeData;//타워데이터 참조, SO자동연결 상태(이 스크립트가 들어있는 오브젝트의 나무 스크립트의 SO를 받아옴)
-    private ITree _treeScript;//어떤 나무인지 판별하기 위해 보관
+    private int _baseMaxHitCount;
+    private bool _hasValidData;
     private int _currentHitCount = 0;//현재 맞은 횟수
     private TreeSlot _mySlot;//나무가 심어진 슬롯 정보
 
     void Awake()
     {
-        //GetComponent<ITree>(): 
-        //"내 오브젝트에 붙어있는 스크립트 중에서, ITree 계약서를 지키고 있는(즉, GetTreeData 함수를 가진) 스크립트가 누구야?",
-        //라고 물어보고 그 녀석의 주소를 가져와.
-        ITree treeScript = GetComponent<ITree>();//ITree(나무 데이터 제공자) 역할을 하는 컴포넌트가 있니?
+        //만약 새로운 나무가 더 추가 되서 else if가 길어질때 12.22일 이전처럼 인터페이스를 구현은 고려하도록 하자
 
-        if (treeScript != null)//찾았다면 그 스크립트(Itree)가 가지고 있는 'GetTreeData()' 함수를 실행해서 데이터(SO)를 가져옴.
+        // TryGetComponent<T>(out 변수):
+        // 이 오브젝트에 해당 컴포넌트가 있는지 확인하고, 있으면 out 변수에 담아 true를 반환함.
+        // GetComponent와 달리 없을 때 에러나 불필요한 GC(가비지 컬렉션)를 줄여 안전하게 확인 가능.
+        // Awake()에서 딱 1번만 실행해 기본 체력(MaxHitCount)을 캐싱해 둠.
+        if (TryGetComponent(out AttackTree attackTree) && attackTree.treeData != null)
         {
-            _treeScript = treeScript;
-            _treeData = treeScript.GetTreeData();
+            _baseMaxHitCount = attackTree.treeData.MaxHitCount;
+            _hasValidData = true;
         }
-        else Debug.LogError($"{gameObject.name}에 데이터를 가진 나무 스크립트가 없어!");
+        //AttackTree가 아닐 때만 SlowTree를 확인해 불필요한 탐색을 피하고, 둘 다 없으면 에러를 띄우려고 else if 사용
+        else if (TryGetComponent(out SlowTree slowTree) && slowTree.treeData != null)
+        {
+            _baseMaxHitCount = slowTree.treeData.MaxHitCount;
+            _hasValidData = true;
+        }
+        else Debug.LogError($"{gameObject.name}에 유효한 TreeData를 가진 AttackTree 또는 SlowTree가 없어!");
     }
+
     public void TakeDamage()//몬스터가 공격했을 때 호출될 함수
     {
-        if (_treeData == null) return;
+        if (!_hasValidData) return;
+
         _currentHitCount++;
 
-        int baseMaxHitCount = GetBaseMaxHitCount();
         int bonusHit = UpgradeManager.Instance != null ? UpgradeManager.Instance.BonusHitCount : 0;//강화로 체력이 증가 시 적용
-        int maxAllowedHitCount = baseMaxHitCount + bonusHit;
-        Debug.Log($"{gameObject.name}이 공격당함! 맞은 횟수: {_currentHitCount} / 최대 버티는 횟수: {maxAllowedHitCount} (기본 {baseMaxHitCount} + 보너스 +{bonusHit})");
-
+        int maxAllowedHitCount = _baseMaxHitCount + bonusHit;
+        Debug.Log($"{gameObject.name}이 공격당함! 맞은 횟수: {_currentHitCount} / 최대 버티는 횟수: {maxAllowedHitCount} (기본 {_baseMaxHitCount} + 보너스 +{bonusHit})");
         if (_currentHitCount >= maxAllowedHitCount)
         {
             DestroyTower();//0이 되면 파괴
         }
     }
-    private int GetBaseMaxHitCount()
-    {
-        if (_treeScript is SlowTree)
-        {
-            return _treeData.SlowTreeMaxHitCount;
-        }
-
-        return _treeData.AttackTreeMaxHitCount;
-    }
-
 
     public void SetSlot(TreeSlot slot)//TreeSlot이 나무를 심을 때 이 함수를 호출해줌
     {

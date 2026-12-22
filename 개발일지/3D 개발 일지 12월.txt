@@ -297,6 +297,47 @@ EnemyAttack 스크립트의 수평 거리 계산 보정
 
 
 **ITree를 제거할지 또는 나무별 SO 분리 등 더 단순하고 직관적인 구조로 리팩토링할지 결정**
+
+
+
+12/22 
+타워 데이터(SO) 분리 및 TreeHealth 구조 단순화
+
+- 오늘 개발 요약.
+- 불필요해진 ITree 인터페이스 삭제 및 관련 참조 정리.
+- 공용 TreeData so를 AttackTreeData, SlowTreeData 전용 ScriptableObject로 분리하고 각 프리팹에 개별 연결.
+- TreeHealth 스크립트에서 SlowTree에만 치우쳐 있던 분기 로직(GetBaseMaxHitCount) 제거.
+   1. TreeHealth.Awake()에서 TryGetComponent와 else if로 각 나무의 기본 MaxHitCount를 1회 캐싱하도록 수정.
+   2. TakeDamage()에서 UpgradeManager.Instance.BonusHitCount를 실시간으로 합산하도록 검증 완료
+   3. TryGetComponent와 else if를 사용한 이유를 코드 주석으로 정리
+
+- 문제 및 고민했던 부분.
+   1. TreeData 분리 vs TreeHealth에서 직접 설정:
+      1-1. 처음엔 편하게 TreeHealth 스크립트에 체력을 둘지 고민했지만, 인스펙터 실수를 줄이고 각 나무의 데이터 역할을 명확히 나누기 위해 AttackTreeData / SlowTreeData로 SO를 분리하기로 결정
+   2. TreeDataBase / 인터페이스 재도입 고민:
+      2-1. 다른 AI의 조언엔 if-else if를 없애기 위해 공통 부모 SO나 인터페이스를 다시 쓰라 제안했지만, 현재 타워가 2개뿐인 단계에서는 방금 지운 ITree 인터페이스의 껍데기를 이름만 바꿔 되살리는 셈이라 판단해 지금 구조를 유지하기로 결정
+   3. TryGetComponent와 else if 사용이 맞는지 확인:
+      3-1. TryGetComponent는 자주 사용하지 않아서 익숙하지가 않았고 AttackTree의 if문인데 밑에 else if로는 SlowTree를 찾는다는 것에 의아함을 가졌었어. Awake()에서 딱 1번만 실행해 캐싱하는 용도라면 성능 부담이나 임시방편이 아니며, 
+      두 나무가 상호 배타적이라 불필요한 탐색과 else 연결 실수를 막기 위해 else if를 쓰는 게 의도에 맞다는 걸 이해
+- if 다음 `else if`로 다른 컴포넌트(`SlowTree`)를 검사해도 되는 이유?
+   1. `else if`는 앞과 "같은 대상/변수"를 강제하는 문법이 아니라, 위에서부터 차례로 `bool` 조건을 평가해 처음 참이 되는 블록만 실행하는 분기 구조
+   2. `TryGetComponent`는 컴포넌트 종류가 달라도 "이 오브젝트에 해당 컴포넌트가 있는가?"라는 `bool` 결과를 반환하므로 문법 오류가 나지 않는다
+   3. 예시로 `IsAttack` / `IsJump`처럼 의미(변수)가 완전히 다른 상태라면 한 `if-else if`로 묶는 게 어색하지만, `TreeHealth`에서는 `AttackTree`와 `SlowTree` 모두 "내 오브젝트의 기본 체력(SO)을 가진 타워 컴포넌트"라는 같은 맥락에서 판별하므로 성립한다
+
+- 테스트 및 검증 결과.
+   1. 콘솔 로그 확인: AttackTree(Clone)이 공격당함! 맞은 횟수: 1 / 최대 버티는 횟수: 5 (기본 3 + 보너스 +2)
+   2. AttackTree 기본 3대, SlowTree 기본 5대 파괴 정상 동작
+   3. 라운드 클리어 후 체력 강화(BonusHitCount) 실시간 반영 확인
+   4. 파괴 후 TreeSlot.ClearSlot() 및 재설치, 옛날 TreeData 잔재 여부 등 엣지 케이스 이상 없음
+
+
+- 오늘의 회고
+   1. 단순히 코드를 돌아가게만 만드는 게 아니라, 지금 프로젝트 규모에 맞는 적정 수준의 구조(과한 추상화 덜어내기)를 직접 결정하고 검증까지 끝냈어
+   2. 나중에 타워 종류가 3~4개 이상으로 늘어나 else if가 길어지는 시점이 오면, 그때 공통 부모 SO(BaseTreeData) 등으로 확장하는 방식도 생각해두자
+
+
+**(확인은 1씬에서) 보스 몬스터가 등장했다고 뜨는 화면 중앙의 텍스트는 보스가 소환 된 후에도 잠시 후 또 등장하는 문제**
+**노션 메인 페이지의 3D작품의 추가설명 기재**
 **작품 플레이 영상 유튜브 영상 업로드**
 
 

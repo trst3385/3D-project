@@ -10,48 +10,45 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
 {
     public static GameManager Instance;//싱글톤
 
-    //외부에서 읽을 수만 있는 카운트다운 진행 여부 플래그(카운트다운 중 일시정지창 못켜게 막기)
-    public bool IsGameReady { get; private set; } = false;
-
-    //외부에서 현재 라운드 데이터(SO)를 읽을 수만 있게 보호
-    public RoundData currentRoundData { get; private set; }
-
-    public List<Enemy> activeEnemies = new List<Enemy>();//현재 살아있는 적들
-
+    // ---- 라운드 / 진행 상태 ----
     [Header("라운드 설정")]
     [SerializeField] private List<RoundData> roundList = new List<RoundData>();//이 씬에서 쓸 라운드 SO 연결
+    public RoundData currentRoundData { get; private set; }//외부에서 현재 라운드 데이터(SO)를 읽을 수만 있게 보호
+    public bool HasNextRound => roundList != null && currentRoundIndex + 1 < roundList.Count;
     private int currentRoundIndex = 0;
 
-    
-    //----게임 골드----
+    // 외부에서 읽을 수만 있는 카운트다운 진행 여부 플래그(카운트다운 중 일시정지창 못켜게 막기)
+    public bool IsGameReady { get; private set; } = false;
+
+    // ---- 적 / 전투 상태 ----
+    public List<Enemy> activeEnemies = new List<Enemy>();//현재 살아있는 적들
+    private int defeatedEnemyCount = 0;//처치한 몬스터 수
+    private bool hasTriggeredBossSpawnThisRound = false;//이번 라운드에서 보스 등장 신호를 이미 보냈는지 여부 (남은 잡몹 처치로 배너 중복 호출 방지)
+
+    // ---- 골드 시스템 ----
     [Header("게임 골드 데이터")]
     public GameGold gamegold;//인스펙터에서 GameGold 에셋(SO) 연결
     [Header("골드 시스템")]
     public int CurrentGold { get; private set; }//외부에서 읽을 수만 있게 보호
-    //-----------------
 
+    // ---- 시작 카운트다운 UI ----
     [Header("게임 시작 카운트 연출 UI(UI수동연결)")]
     [SerializeField] private TextMeshProUGUI readyText;   //UI 텍스트(ReadyText) 연결
     [SerializeField] private float gameReadyDelay = 3.0f; //시작 전 대기시간. 3초 카운트다운
 
-    public bool HasNextRound => roundList != null && currentRoundIndex + 1 < roundList.Count;
-    private int defeatedEnemyCount = 0;//처치한 몬스터 수
-
-
-    //------------이벤트------------------------------
+    // ------------이벤트------------------------------
     public event Action<int, int> OnEnemyCountChanged;
     public event Action OnGameClear;
     public event Action OnBossSpawn;
     public event Action<int> OnGoldChanged;
     public event Action<RoundData> OnRoundChanged;
     public event Action OnGameOver;
-    //------------------------------------------------
+    // ------------------------------------------------
 
 
     void Awake()
     {
-        //같은 씬에 중복으로 배치된 경우만 정리
-        if (Instance != null && Instance != this)
+        if (Instance != null && Instance != this)//같은 씬에 중복으로 배치된 경우만 정리
         {
             Destroy(gameObject);
             return;
@@ -80,7 +77,7 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         }
         else Debug.LogWarning("ReadyText가 GameManager에 연결되지 않았어!");
     }
-
+    
     void Start()
     {
         StartCoroutine(GameReadyRoutine());//시작 전 대기시간
@@ -136,6 +133,7 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         currentRoundIndex++;
         currentRoundData = roundList[currentRoundIndex];
         defeatedEnemyCount = 0;
+        hasTriggeredBossSpawnThisRound = false;//새 라운드 시작 시 보스 신호 플래그 초기화
 
         OnEnemyCountChanged?.Invoke(defeatedEnemyCount, currentRoundData.enemyCount);
         OnRoundChanged?.Invoke(currentRoundData);
@@ -182,9 +180,10 @@ public class GameManager : MonoBehaviour//DontDestroyOnLoad를 쓴 오브젝트�
         defeatedEnemyCount++;
         OnEnemyCountChanged?.Invoke(defeatedEnemyCount, currentRoundData.enemyCount);//이벤트를 통해 알림 발송 (구독자가 없어도 에러 안 나게 ? 사용)
 
-        if (defeatedEnemyCount >= currentRoundData.enemyCount)//totalEnemyCount.처치 수 달성 시 보스 소환 신호 발송!
+        if (!hasTriggeredBossSpawnThisRound && defeatedEnemyCount >= currentRoundData.enemyCount)//라운드당 1회만 보스 소환 신호 발송
         {
-            OnBossSpawn?.Invoke();//여기서 보스 소환 신호를 보내거나, 다음 라운드 로직을 실행
+            hasTriggeredBossSpawnThisRound = true;
+            OnBossSpawn?.Invoke();
         }
     }
 

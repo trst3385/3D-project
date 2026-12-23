@@ -110,11 +110,7 @@ public class UIManager : MonoBehaviour
             if (bossBannerCoroutine != null)
             {
                 StopCoroutine(bossBannerCoroutine);
-            }
-            if (bossBannerCoroutine != null)
-            {
-                StopCoroutine(bossBannerCoroutine);
-            }
+            }      
 
             bossBannerCoroutine = StartCoroutine(ShowBossBannerRoutine());
         }
@@ -203,9 +199,10 @@ public class UIManager : MonoBehaviour
             SniperAmmoText.text = $"{current} / {max}";
 
             if (current == 1)//마지막 1발 남았을 때 빨간색 강조 연출
+            {
                 SniperAmmoText.color = Color.red;
-            else
-                SniperAmmoText.color = Color.white;
+            }
+            else SniperAmmoText.color = Color.white;
         }
     }
     public void HideSniperAmmo()//외부(SniperSkill)에서 호출할 공용 메서드 2: 스킬 끝나면 텍스트 숨기기
@@ -237,7 +234,7 @@ public class UIManager : MonoBehaviour
     {
         if (current >= total)
         {
-            WaveText.text = "보스 등장!";
+            WaveText.text = "보스 등장!";//화면 중앙에 생성되는 BossBannerText랑 다름
         }
         else
         {

@@ -422,6 +422,83 @@ EnemyAttack 스크립트의 수평 거리 계산 보정
 
 
 
+12/30
+노션 메인 페이지 글 수정
+
+### 오늘 작업 요약
+1. 2D 포트폴리오 노션 메인 페이지 정리 완료
+  - `AttackController`, `BowWeapon`, `SwordWeapon`, `InvincibilitySkill`, `TimeFreeze`, `TimeFreezeItem`, `LastBossEnemy`, `ObstacleDifficultyManager`, `SpikeSpawn`, `ObstacleFireBallSpawner` 스크립트 기반으로 실제 구현 내용 대조 및 압축
+  - 메인 페이지 가독성을 위해 필드·내부 플래그 상세 설명을 덜어내고, 대분류(`1, 2, 3`) 및 세부 항목(`1-1, 1-2, 2-1`) 계층으로 정리 완료
+2. 3D 포트폴리오 메인 페이지 방향 정리 및 스크립트 검토
+  - `SniperSkill`, `SniperSkillPoolManager`, `GameManager`, `UpgradeManager`, `GameClearManager` 구조 점검
+  - 2D 메인 페이지 톤에 맞춰 핵심 책임 스크립트명을 제목 옆에 통일 표기하기로 결정
+  - 실제 코드 기준 사실 확인 (`SniperSkill` 고정 데미지 50 판정, `OnBossSpawn` 인자 없는 `Action` 이벤트 + 플래그 중복 방지)
+3. 3D 스크립트 리스크/의도 분류
+  - 당장 수정 권장 사항과 의도적 단순화(유지 가능) 항목을 구분해 내일 점검 범위 확정.
+
+### 내일 할 일 (점검 우선순위)
+- `SniperSkillPoolManager.UseSkill()`: 풀 여유 확인(`bulletPool.Count > 0`)과 골드 선차감(`UseGold`) 순서 점검
+- `GameManager` / `GameClearManager`: `Time.timeScale` 제어 지점 충돌 여부 및 `roundDisplayName == "last"` 분기 안전성 확인
+- `GameManager.RegisterEnemy()`: 몬스터 재사용 여부에 따른 `OnEnemyDie` 구독/해제 방식 결정
+1. SniperSkill · SniperSkillPoolManager 골드 선차감 후 풀 고갈 → [고치는 쪽 추천]
+  - 지금 poolSize = 1이라 평상시엔 잘 버티지만, 예외 상황이나 재사용 타이밍이 어긋나면 골드만 빠지는 구조야. 이건 의도라기보다 순서 실수에 가까우니 bulletPool.Count > 0 확인을 앞으로 빼거나 발동 가능 여부를 먼저 묶는 게 깔끔해
+  - Camera.main 매 클릭 호출 → [선택·가볍게만]
+    - 단일 카메라 씬에선 체감이 거의 없어. 당장 크게 뜯기보다 null 가드나 참조 캐싱 한 줄 정도만 봐도 충분해.
+  - StopAllCoroutines() & Update 버튼 갱신 → [현재 기준 의도적 단순화로 둬도 OK]
+    - 지금 SniperSkill엔 LifeTimer() 하나뿐이라 당장 큰 사고는 아니야. 다만 나중에 코루틴을 추가할 때만 조심하면 돼. Update 기반 버튼 활성 체크도 소규모 프로토타입에선 납득 가능한 선택이야.
+  - UIManager.Instance 직접 호출 → [의도적 유지 가능]
+    - 포트폴리오·단일 흐름 기준으론 과한 추상화 없이 직관적으로 읽히는 편이라, 당장 이벤트 버스까지 빼지 않아도 돼.
+2. GameManager · UpgradeManager · GameClearManager
+  - 씬 전환 시 GameManager 비-DDOL 유지 → [의도적 설계일 가능성 높음]
+    - 누적 강화(UpgradeManager)만 넘기고 라운드·적 목록·골드는 씬마다 새로 시작하려는 의도라면 이 구조 자체가 틀린 건 아니야. 단, 씬 전환 직후 이전 GameManager.Instance를 건드리는 코드만 없는지 확인하면 돼.
+  - 문자열/오브젝트명 하드코딩 → [일부만 유지, 핵심만 정리]
+    - GameObject.Find("UI Canvas")나 "MainScene" 같은 건 빠르게 붙일 때 흔히 두는 부분이라 전부 리팩토링할 필요는 없어. 대신 roundDisplayName == "last"처럼 데이터 오타 한 글자에 클리어 분기가 통째로 어긋나는 곳만 먼저 눈여겨봐.
+  - Time.timeScale 제어 분산 → [잠재 버그·내일 확인 추천]
+    - 지금은 라운드 시작 카운트다운과 클리어/강화 창이 겹치지 않아 버틸 수 있지만, 일시정지 팝업이나 연출이 추가되면 0f/1f 소유권이 꼬이기 쉬워.
+  - 익명 람다 구독 해제 누락 → [구조에 따라 진짜 리스크]
+    - 몬스터가 씬마다 새로 생성·파괴되면 당장 티가 덜 나지만, 풀링/재사용이 붙거나 RegisterEnemy가 중복 호출되면 사망 이벤트가 겹칠 수 있어.
+
+
+
+12/31 (연말 결산)
+SniperSkillPoolManager, SniperSkill 스크립트 수정
+
+### 오늘 작업 요약
+1. `SniperSkillPoolManager` 스크립트 실행 안전성 보완
+  - 기존의 Queue 기반 오브젝트 풀링 아키텍처와 노션 기록 맥락을 유지한 채, UseSkill() 내부의 중복 실행 여부 및 풀 가용성(bulletPool.Count > 0) 검증을 UseGold() 호출보다 앞서 배치하도록 실행 순서를 재정렬함(골드 선차감 방지 및 예외 상황에서의 자원 손실 차단)
+  - InitializePool() 초입에 sniperskill == null 방어 로직과 명시적 에러 로그를 추가해서, 인스펙터 참조 누락 시 Instantiate 과정에서 발생하던 ArgumentException을 조기에 차단하고 원인 파악을 용이하게 함
+2. `SniperSkill` 스크립트 카메라 캐싱 및 로그 정합성 개선
+  - Init() 진입 시점에 mainCam을 한 번 캐싱하고, TryShootEnemy() 내에서 카메라 참조 유실·교체 상황에 대비한 재조회 가드 및 Debug.LogWarning을 추가하여 무음 실패(return)로 인한 추적 난이도를 낮춤
+  - 레이캐스트 연산을 매번 Camera.main 태그 탐색으로 수행하는 대신 캐싱된 mainCam 기준으로 일원화하고, 탄수 차감(currentAmmo--) 이후 로그를 출력하도록 순서를 맞춰 실제 잔여 탄수와 콘솔 출력의 정합성을 확보
+
+### 트러블슈팅 & 배운 점
+1. 아키텍처 기록 보존과 결함 수정의 균형
+  - 프리팹화 및 인스펙터 바인딩 과정에서 ArgumentException과 Init 오버로드 시그니처 불일치를 겪었어. 연말 시점에 풀링 구조 전체를 폐기하기보다 기존 문서·이력과의 정합성을 지키면서 핵심 실행 순서 버그를 먼저 해소하는 현실적인 선택을 내림
+2. 런타임 참조의 수명주기와 관측 가능성(Observability)
+  - 씬에 상주하지 않는 프리팹 에셋이라도 런타임 Instantiate 이후 Init() 시점에 Camera.main을 바인딩할 수 있음을 확인했으나, 태그 누락이나 카메라 전환이 일어날 때를 대비한 방어 코드와 Debug.LogWarning이 실제 디버깅 속도를 좌우한다는 점을 확인
+
+  
+### 면접때 자주 나오는 질문들
+구분	                Class (참조 타입)	                                  Struct (값 타입)
+메모리 영역	힙(Heap) 메모리 (GC 대상)	                  스택(Stack) 메모리 (GC 부담 없음)
+전달 방식	        주소값 복사 (원본 데이터 공유)	          값 자체를 복사 (원본 불변)
+유니티 예시	GameObject, Transform, MonoBehaviour	  Vector3, Quaternion, RaycastHit
+주의점	        빈번한 new 할당 시 GC 유발	                  크기가 너무 크면 값 복사 비용이 커져 오히려 성능 저하 (16바이트 이하 권장)
+
+1. 스택 (Stack): LIFO (Last-In, First-Out) 구조입니다. 가장 나중에 들어온 데이터가 가장 먼저 나갑니다. (예: 브라우저 뒤로 가기, 함수 호출 스택)
+2. 큐 (Queue): FIFO (First-In, First-Out) 구조입니다. 가장 먼저 들어온 데이터가 가장 먼저 나갑니다. (예: 프린터 대기열, BFS 탐색)
+3. 힙 (Heap): 우선순위 기반 구조입니다. 들어온 순서와 상관없이 가장 크거나(최대 힙) 가장 작은(최소 힙) 값이 먼저 나갑니다. 내부적으로 완전 이진 트리 형태를 띠며, 우선순위 큐(Priority Queue)를 구현할 때 주로 쓰입니다.
+
+### 이어서 나오는 유니티/C# 단골 꼬리 질문: 면접관들이 위의 개념들을 물어본 뒤 가장 자주 이어가는 추가 질문들입니다.
+  - 박싱(Boxing)과 언박싱(Unboxing): 값 타입(struct, int)을 참조 타입(object)으로 변환할 때 힙 메모리가 할당되어 GC가 발생하는 원리
+  - 추상 클래스(Abstract Class) vs 인터페이스(Interface): C#에서 다중 상속이 불가능한 점과 관련해, 유니티에서 IDamageable, IInteractable 같은 기능 명세를 인터페이스로 분리하는 이유
+  - MonoBehaviour 생명주기(Lifecycle): Awake → OnEnable → Start → FixedUpdate → Update → LateUpdate의 호출 순서와 각 단계에서 초기화해야 할 작업들
+  - 드로우 콜(Draw Call) 최적화: 배칭(Static/Dynamic Batching), 텍스처 아틀라스, 오클루전 컬링(Occlusion Culling) 등 렌더링 최적화 기법
+
+**이 모든것들은 다음에 다시 배워보자. 이 중에 드로우 콜 최적화는 나도 해본 거야. 몬스터가 지나가는 길을 따라 바닥 오브젝트를 깔아뒀잖아? 근데 별 효과도 없는 고정된 장식인데 수십 개가 다닥다닥 붙어있어서 각각 드로우 콜(렌더링 부하)이 발생하고 있었어. 그래서 이때 Static을 체크해서 오브젝트들을 하나로 묶어(Static Batching) CPU 부하를 줄여준 거야. (대신 합쳐진 메시 때문에 메모리는 조금 더 쓰지만, 프레임을 지키는 게 훨씬 이득이었어!)**
+
+
+
 **배열 관련 코테 연습**
 **3D 프로젝트의 이름 구상과 플레이 영상 유튜브로 녹화**
 **지원하는 곳마다 이력서의 지원동기 글 수정하기**

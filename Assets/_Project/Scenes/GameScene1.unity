@@ -5980,7 +5980,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemBulletPoolManager
   skillCooldown: 20
   sniperskill: {fileID: 5858989681013193899, guid: ec4332826f4cdce41a6820473a0c471d, type: 3}
-  poolSize: 5
+  poolSize: 1
   skillCost: 30
   SniperSkillButton: {fileID: 1597720433}
 --- !u!1001 &1231893316
@@ -7956,9 +7956,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4acc13c8c335ee84a817f4d33a3173a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  activeEnemies: []
   roundList:
   - {fileID: 11400000, guid: 5634a33b55aa6644baf8d5085d83b684, type: 2}
+  activeEnemies: []
   gamegold: {fileID: 11400000, guid: f765d5421a08e7849b6dec738c08fda4, type: 2}
   readyText: {fileID: 658488527}
   gameReadyDelay: 3

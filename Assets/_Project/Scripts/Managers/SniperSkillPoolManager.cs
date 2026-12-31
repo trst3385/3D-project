@@ -70,6 +70,12 @@ public class SniperSkillPoolManager : MonoBehaviour
 
     private void InitializePool()//게임 시작 시 미리 오브젝트들을 만들어 풀에 넣어두기
     {
+        if (sniperskill == null)
+        {
+            Debug.LogError("SniperSkill 프리팹이 인스펙터에 연결되지 않았어!", this);
+            return;
+        }
+
         for (int i = 0; i < poolSize; i++)
         {
             SniperSkill bullet = Instantiate(sniperskill, transform);
@@ -82,11 +88,7 @@ public class SniperSkillPoolManager : MonoBehaviour
     public void UseSkill()//스킬 버튼을 눌렀을 때 외부(UI 버튼 등)에서 호출할 함수
     {
         //0. 스킬 사용 후 재사용 대기시간 중이면 차단
-        if (cooldownTimer > 0f)
-        {
-            Debug.Log($"재사용 대기시간 중! 남은 시간: {cooldownTimer:F1}초");
-            return;
-        }
+        if (cooldownTimer > 0f) return;
 
         //1. 게임 시작 전 카운트다운(준비 상태) 중에는 스킬을 사용할 수 없도록 차단
         if (GameManager.Instance != null && GameManager.Instance.IsGameReady)
@@ -95,25 +97,29 @@ public class SniperSkillPoolManager : MonoBehaviour
             return;
         }
 
-        //2. 골드 소모 시도 (골드가 부족하면 UseGold 내부에서 false를 반환하고 차단됨)
+        //2. 중복 실행 방지 + 풀 여분 먼저 확인 (골드 차감 전)
+        if (isSkillRunning || bulletPool.Count <= 0)
+        {
+            Debug.LogWarning("스킬이 이미 실행 중이거나 오브젝트 풀이 비어 있어!");
+            return;
+        }
+
+        //3. 모든 조건 통과 후 골드 소모 시도
         if (GameManager.Instance != null && !GameManager.Instance.UseGold(skillCost))
         {
-            Debug.Log("골드가 부족하여 조준 스킬을 사용할 수 없습니다!");
+            Debug.Log("골드가 부족해서 스킬을 사용할 수 없어!");
             //TODO: 나중에 골드 부족 UI 팝업이나 사운드 연출을 여기에 붙이면 돼!
             return;
         }
 
-        //3. 골드가 성공적으로 차감되었고 풀에 여분이 있다면 스킬 발동
-        if (bulletPool.Count > 0)
-        {
-            SniperSkill bullet = bulletPool.Dequeue();//풀에서 하나 꺼냄
-            bullet.gameObject.SetActive(true);        //화면에 켜줌
+        //4. 골드 차감 성공 시 풀에서 꺼내 스킬 발동
+        SniperSkill bullet = bulletPool.Dequeue();//풀에서 하나 꺼냄
+        bullet.gameObject.SetActive(true);        //화면에 켜줌
 
-            isSkillRunning = true;//조준 모드 시작 표시
-            bullet.Init(ReturnToPool, HandleSkillFinished);
+        isSkillRunning = true;//조준 모드 시작 표시
+        bullet.Init(ReturnToPool, HandleSkillFinished);
 
-            Debug.Log($"조준 스킬 아이템 발동! (소모 골드: {skillCost})");
-        }
+        Debug.Log($"조준 스킬 아이템 발동! (소모 골드: {skillCost})");
     }
     private void HandleSkillFinished()//조준 모드가 끝난 시점부터 n초 재사용 대기시간 시작
     {
